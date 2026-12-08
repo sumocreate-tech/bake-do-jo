@@ -91,4 +91,4 @@ window.FEEDBACK = {
 window.NOTICES = { url: "" };
 
 // ↓↓↓ クラウド保存（アカウント）。Apps Script のウェブアプリURL。空なら「引き継ぎコード」だけ使える ↓↓↓
-window.SYNC = { url: "" };
+window.SYNC = { url: "https://script.google.com/macros/s/AKfycbw6h2HIfWixMecr2bhDFLlubVla8QrsXmANlhCRUpeRUBfJDcYTipqzdTWNBIK6yh-Y/exec" };
