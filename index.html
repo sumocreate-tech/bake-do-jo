@@ -1,0 +1,2007 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1d2f4f">
+<meta name="apple-mobile-web-app-title" content="化学道場">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<title>共テ化学 無機・有機道場</title>
+<style>
+:root{
+  --paper:#f6f1e4; --paper2:#fffdf6; --ink:#1d2420; --sub:#5d6a62;
+  --green:#1d2f4f; --green2:#2e4b7a; --mark:#d2462f; --markbg:#fde9e3;
+  --ok:#2f7d4f; --ng:#c0392b; --gold:#c9962b; --line:#d9cfb8;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif;}
+body{min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer;border:none;background:none}
+.hidden{display:none!important}
+.wrap{max-width:720px;margin:0 auto;padding:16px 16px 40px}
+
+/* ---------- header ---------- */
+.top{background:var(--green);color:#fff;padding:18px 16px 16px;
+  padding-top:calc(18px + env(safe-area-inset-top))}
+.top .in{max-width:720px;margin:0 auto}
+.brand{display:flex;align-items:flex-end;justify-content:space-between}
+.brand h1{margin:0;font-size:22px;letter-spacing:.06em;font-weight:800}
+.brand h1 small{display:block;font-size:12.5px;font-weight:800;color:#d5e0f2;letter-spacing:.2em;margin-bottom:4px}
+.stamp{border:2px solid #ff9d88;color:#fff;background:rgba(210,70,47,.55);border-radius:6px;padding:4px 8px;
+  font-size:12px;font-weight:800;transform:rotate(-4deg);letter-spacing:.1em}
+.rankbox{margin-top:14px;background:rgba(255,255,255,.07);border-radius:12px;padding:12px 14px}
+.rankrow{display:flex;justify-content:space-between;align-items:baseline}
+.rankname{font-size:18px;font-weight:800}
+.xp{font-size:13px;font-weight:700;color:#e2eaf7}
+.bar{height:8px;border-radius:5px;background:rgba(255,255,255,.15);margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#e9b949,#f4d58a);width:0;transition:width .6s}
+.mini{display:flex;margin-top:10px;font-size:12px;font-weight:700;color:#d5e0f2}
+.mini div{flex:1}
+.mini b{display:block;font-size:18px;color:#fff}
+
+/* ---------- cards / home ---------- */
+.sec{margin-top:22px}
+.sec h2{font-size:14px;letter-spacing:.12em;color:var(--green2);margin:0 0 10px;font-weight:800}
+.modes{display:grid;grid-template-columns:1fr 1fr;grid-gap:12px}
+@media(max-width:520px){.modes{grid-template-columns:1fr}}
+.mode{background:var(--paper2);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;text-align:left;
+  box-shadow:0 2px 0 var(--line);transition:transform .08s}
+.mode:active{transform:translateY(2px);box-shadow:none}
+.mode .ic{font-size:20px}
+.mode h3{margin:4px 0 3px;font-size:15px}
+.mode p{margin:0;font-size:12px;color:var(--sub);line-height:1.5}
+.mode.main{grid-column:1/-1}
+.chips{display:flex;flex-wrap:wrap;margin:-4px}
+.chip{margin:4px;padding:8px 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--paper2);
+  font-size:13px;font-weight:700;color:var(--sub)}
+.chip.on{background:var(--green);border-color:var(--green);color:#fff}
+.panel{background:var(--paper2);border:1.5px solid var(--line);border-radius:14px;padding:14px}
+.panel .lbl{font-size:12px;color:var(--sub);font-weight:700;margin:2px 0 8px}
+.panel .lbl:not(:first-child){margin-top:14px}
+.count{font-size:12px;color:var(--sub);margin-top:10px}
+.yearlist{display:grid;grid-template-columns:1fr 1fr;grid-gap:10px}
+@media(max-width:520px){.yearlist{grid-template-columns:1fr}}
+.yr{background:var(--paper2);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;text-align:left}
+.yr b{font-size:18px}.yr span{display:block;font-size:12px;color:var(--sub);margin-top:2px}
+.yr em{float:right;font-style:normal;font-size:12px;color:var(--green2);font-weight:800;margin-top:4px}
+.back{display:inline-block;font-size:17px;font-weight:800;padding:10px 20px;margin-bottom:10px;border-radius:12px;background:rgba(255,255,255,.18);color:#fff;border:1.5px solid rgba(255,255,255,.55)}
+.back:active{background:rgba(255,255,255,.3)}
+
+/* ---------- quiz ---------- */
+#quiz{padding-bottom:0}
+.qbar{position:sticky;top:0;z-index:5;background:var(--green);color:#fff;
+  padding:5px 12px;padding-top:calc(5px + env(safe-area-inset-top))}
+.qbar .in{max-width:720px;margin:0 auto;display:flex;align-items:center}
+.qbar .x{font-size:15px;font-weight:800;padding:8px 14px;margin-right:12px;color:#fff;background:rgba(255,255,255,.18);border:1.5px solid rgba(255,255,255,.5);border-radius:10px;white-space:nowrap}
+.qbar .prog{flex:1}
+.qbar .prog .t{font-size:12.5px;font-weight:700;display:flex;justify-content:space-between}
+.qbar .prog .bar{margin-top:5px;height:6px}
+.qbar .combo{margin-left:12px;font-weight:800;font-size:13px;min-width:62px;text-align:right}
+.qbar .combo.hot{color:#ffcf6b}
+.meta{max-width:720px;margin:0 auto;padding:6px 14px 2px;display:flex;align-items:center;flex-wrap:wrap}
+.tag{font-size:11px;font-weight:800;padding:3px 8px;border-radius:6px;background:#e6ddc6;color:#4b4535;margin:0 6px 4px 0}
+.tag.cat{background:#dfe6f2;color:var(--green2)}
+.tag.seen{background:#fbe1dc;color:var(--ng)}
+.tag.lv0{background:#fff1c7;color:#8a5a00}.tag.lv1{background:#e7e2f6;color:#4b3c8a}.tag.lv2{background:#e3ecf7;color:#2e4b7a}
+.mode.quick{grid-column:1/-1;background:linear-gradient(135deg,#fff8de,#fff2c2);border-color:#e7c35a}
+.mode.quick h3{color:#7a4f00}
+.uo{display:block;font-size:8px;line-height:1;font-weight:800;letter-spacing:0;margin-top:1px}
+.mno:has(.uo){flex-direction:column}
+#suType{margin-top:10px}
+.tnote{font-size:11.5px;color:var(--sub);line-height:1.6;margin:-2px 0 8px}
+.lvb{display:inline-block;font-size:11px;font-weight:800;padding:2px 6px;border-radius:5px;white-space:nowrap}
+.lvb.lv0{background:#fff1c7;color:#8a5a00}.lvb.lv1{background:#e7e2f6;color:#4b3c8a}.lvb.lv2{background:#e3ecf7;color:#2e4b7a}
+.timer{margin-left:auto;font-variant-numeric:tabular-nums;font-size:13px;font-weight:800;color:var(--sub)}
+.timer.over{color:var(--mark)}
+.zoom{display:flex;align-items:center;max-width:720px;margin:0 auto;padding:0 14px 6px;position:relative}
+/* 初回ヒント（同じ大問を見る） */
+.tipshade{position:fixed;inset:0;z-index:22;background:rgba(20,28,24,.55)}
+.zoom .peekb.lift{position:relative;z-index:23;box-shadow:0 0 0 3px #fff,0 0 0 6px var(--gold)}
+.tip button{display:block;width:100%;margin-top:10px;background:var(--gold);color:#1d2f4f;border-radius:8px;padding:9px 0;font-size:14px;font-weight:900}
+.tip{position:absolute;right:14px;top:calc(100% + 4px);z-index:23;max-width:250px;background:#1d2f4f;color:#fff;font-size:13px;font-weight:700;line-height:1.55;
+  padding:10px 12px;border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,.28);opacity:0;transform:translateY(-4px);transition:opacity .25s,transform .25s}
+.tip.show{opacity:1;transform:none}
+.tip:before{content:"";position:absolute;right:26px;top:-7px;border:7px solid transparent;border-top:0;border-bottom-color:#1d2f4f}
+.tip small{display:block;margin-top:4px;font-size:11px;opacity:.7;font-weight:600}
+.zoom button.on{background:var(--green);color:#fff;border-color:var(--green)}
+.zoom button{border:1.5px solid var(--line);background:var(--paper2);border-radius:8px;padding:3px 9px;font-size:12px;font-weight:800;margin-right:6px}
+.zoom .hint{font-size:11px;color:var(--sub);min-width:0}
+.zoom button{white-space:nowrap;flex:none}
+@media(max-width:480px){.zoom .hint{display:none}.zoom button{margin-right:5px;padding:3px 8px}}
+.zoom .peekb{margin:0 0 0 auto;background:var(--green);color:#fff;border-color:var(--green);padding:5px 10px;white-space:nowrap}
+/* 同じ大問を見る */
+.peek{position:fixed;inset:0;z-index:25;background:var(--paper);overflow:auto;-webkit-overflow-scrolling:touch;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+.peek .ph{position:sticky;top:0;z-index:2;background:var(--green);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 14px 10px}
+.peek .ph .in{max-width:720px;margin:0 auto}
+.peek .pt{display:flex;align-items:center}
+.peek .pt b{font-size:15px;margin-right:auto}
+.peek .pt button{background:#fff;color:var(--green);border-radius:8px;padding:6px 12px;font-weight:800;font-size:13px}
+.peek .pn{font-size:11.5px;opacity:.85;margin:4px 0 8px}
+.peek .pq{display:flex;flex-wrap:wrap;margin:-3px}
+.peek .pq button{margin:3px;padding:6px 11px;border-radius:999px;border:1.5px solid rgba(255,255,255,.5);background:transparent;color:#fff;font-weight:800;font-size:13px}
+.peek .pq button.on{background:#fff;color:var(--green);border-color:#fff}
+.peek .pq button.me{border-style:dashed}
+.peek .qimg{padding-top:12px}
+.qimg{max-width:720px;margin:0 auto;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:0 14px}
+.qimg img{display:block;margin:0 auto;width:92%;background:#fff;border-radius:6px;box-shadow:0 1px 6px rgba(0,0,0,.12)}
+/* 長押しの「画像を保存」・ダブルタップ拡大を止める（ピンチ拡大は使える） */
+html{touch-action:manipulation}
+/* 問題画像の読み込み中・失敗 */
+.qbox.ld img,.qbox.er img{visibility:hidden}
+.qbox.ld,.qbox.er{min-height:240px}
+.qbox.ld:before,.qbox.er:before{position:absolute;left:0;right:0;top:90px;text-align:center;font-size:14px;font-weight:800;color:var(--sub);z-index:1}
+.qbox.ld:before{content:"問題を読み込み中…"}
+.qbox.er:before{content:"画像を読み込めませんでした。通信を確認して開き直してください";color:var(--ng);padding:0 16px;line-height:1.6}
+img,canvas{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
+.qimg{-webkit-user-select:none;user-select:none}
+/* 手書きメモ */
+.qbox{position:relative;margin:0 auto;width:92%}
+.qbox img{width:100%!important}
+.qbox canvas{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;border-radius:6px}
+.qbox.drawing canvas{pointer-events:auto;touch-action:none}
+.qbox.drawing{outline:3px solid var(--ng);outline-offset:3px;border-radius:6px}
+.memobar{display:flex;align-items:center;max-width:720px;margin:0 auto;padding:0 14px 8px}
+.memobar button{border:1.5px solid var(--line);background:#fff;border-radius:8px;padding:5px 10px;font-weight:800;font-size:13px;color:var(--ink);white-space:nowrap}
+.memobar .hint{font-size:11px;color:var(--sub);margin-left:8px}
+.mmfloat{position:fixed;left:0;right:0;z-index:21;background:#fff5f3;border-bottom:2px solid var(--ng);box-shadow:0 3px 10px rgba(0,0,0,.18)}
+.mmfloat .in{display:flex;align-items:center;max-width:720px;margin:0 auto;padding:6px 14px}
+.mmfloat b{font-size:12.5px;color:var(--ng);margin-right:auto;line-height:1.3}
+.mmfloat b small{display:block;font-size:10.5px;color:var(--sub);font-weight:600}
+.mmfloat button{margin-left:6px;padding:7px 10px;border-radius:8px;border:1.5px solid var(--line);background:#fff;font-weight:800;font-size:13px;color:var(--ink);white-space:nowrap}
+.mmfloat button.end{background:var(--ng);border-color:var(--ng);color:#fff}
+.mmfloat button:disabled{opacity:.35}
+.spacer{height:var(--sheet-h,170px)}
+
+/* ---------- mark sheet ---------- */
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:6;background:#fffaf2;border-top:3px solid var(--mark);
+  box-shadow:0 -6px 18px rgba(0,0,0,.12);padding:6px 12px;padding-bottom:calc(6px + env(safe-area-inset-bottom))}
+.sheet .in{max-width:720px;margin:0 auto}
+.sheet .head{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--mark);font-weight:800;letter-spacing:.15em;margin-bottom:2px}
+.sheet .head button{color:var(--sub);letter-spacing:0;font-size:11.5px;margin-left:12px}
+.sheet .head .r{display:flex}
+.mrow{display:flex;align-items:center;margin:2px 0}
+.mno{width:36px;height:28px;flex:none;border:2px solid var(--mark);color:var(--mark);font-weight:800;display:flex;align-items:center;justify-content:center;
+  border-radius:4px;margin-right:8px;font-size:13px;background:#fff}
+.bubbles{display:flex;flex:1;justify-content:space-between;max-width:420px}
+.bubbles.dg{max-width:460px}
+.bubbles.dg .bub{flex:0 1 auto;min-width:0}
+.bub{width:28px;height:34px;border-radius:50%/50%;border:2px solid var(--mark);color:var(--mark);font-weight:800;font-size:13px;
+  display:flex;align-items:center;justify-content:center;background:#fff;transition:background .1s,transform .1s;flex:none}
+@media(max-width:400px){.bub{width:25px;height:31px;font-size:12px}.mno{width:32px}}
+.bub.sel{background:#22201c;border-color:#22201c;color:#22201c;transform:scale(1.05)}
+.bub.right{background:var(--ok)!important;border-color:var(--ok)!important;color:#fff!important}
+.bub.wrong{background:var(--ng)!important;border-color:var(--ng)!important;color:#fff!important}
+.bub.ans{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--ok)}
+.actions{display:flex;margin-top:6px}
+.btn{flex:1;padding:10px;border-radius:10px;font-weight:800;font-size:14px;background:var(--green);color:#fff;margin-left:8px}
+.btn:first-child{margin-left:0}
+.btn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--sub);flex:none;padding:10px 14px}
+.btn:disabled{opacity:.35}
+.btn.red{background:var(--mark)}
+.fb{display:flex;align-items:center;font-weight:800;font-size:13px;margin-top:4px}
+.fb .big{font-size:20px;margin-right:6px}
+.fb.ok{color:var(--ok)}.fb.ng{color:var(--ng)}
+.fb .gain{margin-left:auto;color:var(--gold);font-size:14px}
+.links{font-size:12px;margin-top:2px}
+.links a{color:var(--green2);font-weight:700;margin-right:14px}
+.navdots{display:flex;flex-wrap:wrap;max-width:720px;margin:0 auto;padding:0 12px 6px}
+.navdots button{width:26px;height:26px;margin:2px;border-radius:6px;font-size:11px;font-weight:800;background:#e6ddc6;color:#5a523e}
+.navdots button.done{background:var(--green2);color:#fff}
+.navdots button.cur{outline:2px solid var(--mark)}
+
+/* ---------- result ---------- */
+.score{text-align:center;padding:26px 10px 10px}
+.score .big{font-size:56px;font-weight:900;color:var(--green);line-height:1}
+.score .big small{font-size:22px;color:var(--sub)}
+.score .sub{margin-top:8px;color:var(--sub);font-size:14px}
+.hanko{display:inline-block;margin-top:14px;border:3px solid var(--mark);color:var(--mark);font-weight:900;font-size:22px;
+  padding:6px 14px;border-radius:8px;transform:rotate(-6deg);letter-spacing:.1em}
+.rlist{margin-top:16px;border-top:1.5px solid var(--line)}
+.ritem{display:flex;align-items:center;width:100%;padding:11px 4px;border-bottom:1px solid var(--line);text-align:left;font-size:14px}
+.ritem .mk{width:28px;font-size:18px;font-weight:900}
+.ritem .mk.o{color:var(--ok)}.ritem .mk.x{color:var(--ng)}
+.ritem .nm{flex:1}
+.ritem .an{font-size:12.5px;color:var(--sub)}
+
+/* ---------- stats ---------- */
+.srow{display:flex;align-items:center;margin:10px 0;font-size:14px}
+.srow .nm{width:96px;font-weight:700}
+.srow .bb{flex:1;height:14px;background:#e6ddc6;border-radius:7px;overflow:hidden;margin:0 10px}
+.srow .bb i{display:block;height:100%;background:var(--green2)}
+.srow .pc{width:84px;text-align:right;font-size:12px;color:var(--sub)}
+.note{font-size:12px;color:var(--sub);line-height:1.7}
+.danger{color:var(--ng);font-size:13px;font-weight:700;margin-top:10px}
+
+/* setup screen */
+.yr.on{border-color:var(--green);background:#e6edf7;box-shadow:0 0 0 2px var(--green)}
+.startbar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:#fffaf2;border-top:3px solid var(--green);
+  box-shadow:0 -6px 18px rgba(0,0,0,.1);padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+.startbar .in{max-width:720px;margin:0 auto;display:flex;align-items:center}
+.startbar .cnt{flex:1;font-size:13px;font-weight:800;color:var(--green2);line-height:1.4}
+.btn.go{flex:none;padding:14px 38px;font-size:19px;margin-left:12px;letter-spacing:.15em;box-shadow:0 3px 0 #0f2218}
+.btn.go:active{transform:translateY(2px);box-shadow:none}
+.mode.fb{grid-column:1/-1;background:transparent;box-shadow:none;border-style:dashed;padding:10px 14px;display:flex;align-items:center}
+.mode.fb h3{margin:0 0 0 10px;font-size:14px}
+.mode.fb p{margin:0 0 0 auto;font-size:11.5px}
+.suDesc{font-size:13px;color:var(--sub);line-height:1.7;margin-top:6px}
+.links{display:flex;align-items:center;flex-wrap:wrap}
+.links a{margin-right:auto}
+.links .kaib{margin-right:auto;background:var(--green);color:#fff;border:1.5px solid var(--green);border-radius:8px;padding:5px 12px;font-size:12.5px;font-weight:800}
+.chishi{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px;font-size:12px}
+.chishi .ch{font-weight:800;color:var(--green2);margin-right:2px}
+.chishi a{border:1.5px solid var(--green2);color:var(--green2);background:#fff;border-radius:999px;padding:3px 10px;font-weight:700;text-decoration:none}
+.links .rep{border:1.5px solid var(--mark);color:var(--mark);border-radius:8px;padding:4px 10px;font-size:12px;font-weight:800;background:#fff}
+/* table (復習・ブックマーク) */
+.tools{display:flex;align-items:center;flex-wrap:wrap;margin:0 0 8px}
+.tools .chip{margin:0 8px 0 0;padding:7px 12px}
+.tools .tn{font-size:12px;color:var(--sub);font-weight:700}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1.5px solid var(--line);border-radius:10px;background:var(--paper2)}
+#tbl{border-collapse:collapse;width:100%;font-size:12px}
+#tbl th{background:#e6ddc6;padding:9px 4px;white-space:nowrap;cursor:pointer;border-bottom:2px solid #c9bd9f;border-right:1px solid #d3c8ae;text-align:left;color:#3d3828;font-weight:800;user-select:none}
+#tbl th.nos{cursor:default}
+#tbl td{padding:7px 4px;border-bottom:1px solid var(--line);border-right:1px solid #ece4cf;vertical-align:middle}
+#tbl tbody tr:nth-child(even) td{background:#faf5e8}
+#tbl tr.off td{opacity:.4}
+#tbl td.c{text-align:center;white-space:nowrap}
+#tbl td.nw{white-space:nowrap}
+#tbl .ttl{min-width:96px;line-height:1.4}
+#tbl input[type=checkbox]{width:18px;height:18px;vertical-align:middle}
+#tbl .go1{background:var(--green);color:#fff;border-radius:7px;padding:6px 9px;font-weight:800;font-size:12px;white-space:nowrap}
+#tbl .stb{font-size:18px;color:var(--gold);padding:0 4px}
+#tbl .o{color:var(--ok);font-weight:900}#tbl .x{color:var(--ng);font-weight:900}
+/* feedback modal */
+.modal{position:fixed;inset:0;z-index:30;background:rgba(20,28,24,.55);display:flex;align-items:flex-end;justify-content:center}
+.modal .box{background:var(--paper2);width:100%;max-width:520px;border-radius:16px 16px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto}
+@media(min-width:600px){.modal{align-items:center}.modal .box{border-radius:16px}}
+.modal h3{margin:0 0 2px;font-size:16px}
+.modal .who{font-size:12px;color:var(--sub);margin-bottom:10px}
+.modal label.ck{display:flex;align-items:center;padding:9px 10px;border:1.5px solid var(--line);border-radius:10px;margin:6px 0;font-size:14px;background:#fff}
+.modal label.ck input{margin-right:10px;width:18px;height:18px}
+.modal textarea{width:100%;height:84px;border:1.5px solid var(--line);border-radius:10px;padding:8px;font:inherit;font-size:14px;margin-top:6px;resize:vertical}
+.modal .row{display:flex;margin-top:12px}
+.modal .row .btn{margin-left:8px}
+.modal .row .btn:first-child{margin-left:0}
+.modal .sm{font-size:11.5px;color:var(--sub);margin-top:8px;line-height:1.6}
+/* toast & pop */
+.pop{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%) scale(.6);opacity:0;z-index:20;pointer-events:none;
+  font-size:64px;font-weight:900;transition:transform .25s ease-out,opacity .25s}
+.pop.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.toast{position:fixed;left:50%;bottom:calc(120px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:40;max-width:86%;
+  background:#1d2f4f;color:#fff;font-size:15px;font-weight:700;line-height:1.5;text-align:center;padding:11px 18px;border-radius:12px;
+  box-shadow:0 4px 14px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .25s}
+.toast.show{opacity:1}
+.pop.o{color:var(--ok);text-shadow:0 4px 0 #fff}
+.pop.x{color:var(--ng);text-shadow:0 4px 0 #fff}
+
+/* header icons / notice / info */
+.syncbar{display:flex;align-items:center;background:var(--paper2);border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;font-size:12.5px;margin-top:14px;line-height:1.5}
+.syncbar .sbt{flex:1;min-width:0}.syncbar .sbt span{display:block;color:var(--sub);font-size:11.5px}
+.syncbar .sbt span.er{color:var(--ng);font-weight:700}
+.syncbar .sbb{display:flex;margin-left:8px}
+.syncbar .sbb button{margin-left:6px;padding:7px 12px;border-radius:8px;background:var(--green);color:#fff;font-weight:800;font-size:12.5px}
+.syncbar .sbb button:disabled{opacity:.4}
+#home .top{position:relative}
+#home .stamp{transform:translateY(12px) rotate(-4deg)}
+.hicons{position:absolute;top:calc(10px + env(safe-area-inset-top));right:12px;display:flex}
+.ibtn{position:relative;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.16);border:1.5px solid rgba(255,255,255,.35);color:#fff;font-size:19px;margin-left:8px;display:flex;align-items:center;justify-content:center;line-height:1}
+.ibtn:active{background:rgba(255,255,255,.3)}
+.ibtn .badge{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#e0482f;color:#fff;font:800 11px/17px sans-serif;text-align:center;font-style:normal;border:2px solid var(--green)}
+.nitem{background:var(--paper2);border:1.5px solid var(--line);border-radius:12px;padding:12px 13px;margin-bottom:10px}
+.nitem.new{border-color:var(--mark);background:#fffaf6}
+.nitem .nh{font-size:11.5px;color:var(--sub);margin-bottom:5px}
+.nitem .nt{font-weight:800;font-size:15px;line-height:1.5}
+.nitem .nb{font-size:13.5px;line-height:1.8;margin-top:6px;word-break:break-word}
+.nitem .nlink{display:inline-block;margin-top:8px;font-size:13px;font-weight:800;color:var(--green2);border:1.5px solid var(--green2);border-radius:8px;padding:5px 11px;text-decoration:none}
+.ntag{display:inline-block;font-size:10.5px;font-weight:800;border-radius:4px;padding:1px 6px;margin-right:6px;color:#fff;background:#e0482f}
+.ntag.imp{background:#a9791a}
+.nst{font-size:11.5px;color:var(--sub);text-align:right;margin:2px 2px 10px}
+.dl dt{font-weight:800;font-size:13.5px;margin-top:14px}
+.dl dt:first-child{margin-top:0}
+.dl dd{margin:3px 0 0;font-size:13px;line-height:1.8;color:#33403a}
+.rk{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
+.rk td{padding:5px 8px;border-bottom:1px solid var(--line)}
+.rk td:first-child{white-space:nowrap;color:var(--sub);width:1%}
+.pkc{border:1.5px solid var(--line);border-radius:12px;background:#fff;padding:11px 12px;margin-bottom:9px}
+.pkc b{font-size:14.5px}
+.pkc .pm{font-size:12px;color:var(--sub);margin-top:3px;line-height:1.6}
+.pkc button{margin-top:8px;font-size:13px;font-weight:800;color:var(--green2);border:1.5px solid var(--green2);border-radius:8px;padding:6px 12px}
+.lbrow{display:flex;align-items:center;padding:9px 10px;border:1.5px solid var(--line);border-radius:10px;margin:6px 0;background:#fff;font-size:14px}
+.lbrow.me{border-color:var(--green);background:#eef3fa}
+.lbrow .n{width:34px;font-weight:800;color:var(--sub);flex:none}
+.lbrow .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+.lbrow .v{font-weight:800;margin-left:8px}
+.lbrow .v small{display:block;font-weight:500;font-size:10.5px;color:var(--sub);text-align:right}
+.linkb{display:inline-block;margin-top:8px;font-size:13px;font-weight:800;color:var(--green2);text-decoration:underline}
+.fld{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:10px;font:inherit;font-size:16px;margin:4px 0;background:#fff;color:var(--ink)}
+textarea.fld{font-size:13px;word-break:break-all}
+.row2{display:flex;margin:8px 0}
+.row2 .btn{margin-left:8px}.row2 .btn:first-child{margin-left:0}
+.row2 label.btn{display:block;text-align:center}
+.h3{font-size:14px;font-weight:800;margin:16px 0 4px;color:var(--green2)}
+.acct{font-size:14px;margin-bottom:4px}
+.cmp{display:flex;margin:8px 0}
+.cmp>div{flex:1;border:1.5px solid var(--line);border-radius:10px;background:#fff;padding:8px 10px;font-size:13px;line-height:1.7;margin-left:8px}
+.cmp>div:first-child{margin-left:0}
+.cmp small{display:block;color:var(--sub);font-size:11px;font-weight:700}
+.ov{position:fixed;inset:0;z-index:26;background:var(--paper);overflow:auto;-webkit-overflow-scrolling:touch;padding-bottom:calc(30px + env(safe-area-inset-bottom))}
+.ov .ph{position:sticky;top:0;z-index:2;background:var(--green);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 14px 10px}
+.ov .ph .in{max-width:720px;margin:0 auto;display:flex;align-items:center}
+.ov .ph b{font-size:15px;margin-right:auto}
+.ov .ph button{background:#fff;color:var(--green);border-radius:8px;padding:7px 13px;font-weight:800;font-size:13px}
+.ov .bd{max-width:720px;margin:0 auto;padding:14px 16px}
+.ov h3{font-size:14px;color:var(--green2);margin:20px 0 8px;letter-spacing:.08em}
+table.dt{width:100%;border-collapse:collapse;font-size:13px;background:#fff;border:1.5px solid var(--line)}
+table.dt th,table.dt td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.dt th{background:#f1ead6;font-size:12px;white-space:nowrap}
+table.dt td.c{text-align:center;white-space:nowrap}
+table.dt tr.dh td{background:#e8eef7;font-weight:800;color:var(--green)}
+table.dt a{color:var(--green2)}
+
+/* ========== 横幅の広い画面（iPad横向き・iPad Proなど） ========== */
+@media (min-width:900px){
+  .wrap,.top .in,.startbar .in{max-width:1080px}
+  .modes{grid-template-columns:repeat(3,1fr);grid-gap:14px}
+  .mode{padding:14px 16px}
+  .yearlist{grid-template-columns:repeat(3,1fr)}
+  .rlist{display:grid;grid-template-columns:1fr 1fr;column-gap:28px}
+  #stats .wrap{display:grid;grid-template-columns:1fr 1fr;column-gap:20px;align-items:start}
+  #stats .wrap>.sec:nth-child(n+3){grid-column:1/-1}
+  .peek .ph .in,.peek .qimg{max-width:1000px}
+  .ov .ph .in,.ov .bd{max-width:900px}
+}
+
+/* ========== 横向き（iPad横画面）の問題画面：解答欄を右側のパネルに ==========
+   左：問題画像を広く表示（縦スクロール）／右：情報・拡大・メモ・解答欄を常に表示
+   ※ JS の WIDE_Q と同じ条件にしておくこと */
+@media (orientation:landscape) and (min-width:900px){
+  :root{--side-w:350px}
+  .qbar .in{max-width:none}
+  #quiz .qimg{max-width:none;margin:0 var(--side-w) 0 0;padding:12px 16px 0}
+  .spacer{height:28px}
+  .sheet{left:auto;right:0;top:var(--qbar-h,52px);bottom:0;width:var(--side-w);
+    border-top:none;border-left:3px solid var(--mark);box-shadow:-6px 0 18px rgba(0,0,0,.1);
+    overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+    padding:10px 14px calc(12px + env(safe-area-inset-bottom));padding-right:calc(14px + env(safe-area-inset-right))}
+  .sheet .in{max-width:none;min-height:100%;display:flex;flex-direction:column}
+  /* 上：問題の情報と道具 */
+  #qTools .meta,#qTools .navdots,#qTools .zoom,#qTools .memobar{max-width:none;padding-left:0;padding-right:0}
+  #qTools .meta{padding-top:0}
+  #qTools .navdots{padding-bottom:8px}
+  #qTools .zoom{flex-wrap:wrap;padding-bottom:8px}
+  #qTools .zoom .hint{display:none}
+  #qTools .zoom button[data-z]{flex:1 1 0;margin-right:5px;padding:7px 0;font-size:13px}
+  #qTools .zoom button[data-z]:nth-child(4){margin-right:0}
+  #qTools .zoom .peekb{flex:1 1 100%;margin:8px 0 0;padding:10px;font-size:14px}
+  #qTools .tip{right:0}
+  #qTools .memobar{flex-wrap:wrap;padding-bottom:4px}
+  #qTools .memobar button{width:100%;padding:9px 10px;font-size:14px}
+  #qTools .memobar .hint{margin:4px 0 0;width:100%;line-height:1.5}
+  /* 下：解答欄（親指が届く右下にまとめる） */
+  .sheet .head{margin-top:auto;padding-top:10px;border-top:1.5px dashed var(--line);font-size:12px;margin-bottom:4px}
+  .sheet .head button{font-size:13px;padding:6px 0}
+  .sheet .mrow{margin:5px 0}
+  .sheet .mno{height:36px;width:36px;font-size:14px}
+  .sheet .bubbles{max-width:none;min-width:0}
+  .sheet .bub{width:30px;height:40px;font-size:15px;flex:0 1 30px;min-width:0}
+  .sheet .fb{font-size:14px;margin-top:6px}
+  .sheet .links{margin-top:4px}
+  .sheet .actions{margin-top:10px}
+  .sheet .btn{padding:14px 10px;font-size:16px}
+  .sheet .btn.ghost{padding:14px 16px}
+  /* メモ中のバー・トースト・○×は左側（問題画像の上）に出す */
+  .mmfloat{right:var(--side-w)}
+  .mmfloat .in{max-width:none}
+  body.qside .pop{left:calc(50% - var(--side-w) / 2)}
+  body.qside .toast{left:calc(50% - var(--side-w) / 2);bottom:calc(40px + env(safe-area-inset-bottom))}
+  /* 初回ヒント：右パネルの中でも「同じ大問を見る」ボタンだけ明るく */
+  body.tipon .sheet{z-index:24;overflow:hidden}
+  body.tipon .sheet:after{content:"";position:absolute;left:0;top:0;right:0;bottom:0;z-index:22;background:rgba(20,28,24,.55)}
+}
+@media (orientation:landscape) and (min-width:1100px){
+  :root{--side-w:380px}
+  .sheet .bub{width:34px;height:42px;flex-basis:34px}
+}
+</style>
+</head>
+<body>
+
+<!-- ================= HOME ================= -->
+<section id="home">
+  <div class="top"><div class="hicons"><button class="ibtn" id="bNotice" aria-label="お知らせ">🔔<i class="badge hidden" id="nBadge"></i></button><button class="ibtn" id="bAcct" aria-label="アカウント・引き継ぎ">👤</button><button class="ibtn" id="bInfo" aria-label="使い方・設定">ⓘ</button></div><div class="in">
+    <div class="brand">
+      <h1><small>大学入学共通テスト 化学</small>無機・有機道場</h1>
+      <div class="stamp" id="stamp"></div>
+    </div>
+    <div class="rankbox">
+      <div class="rankrow"><div class="rankname" id="rankName">-</div><div class="xp" id="xpText">0 XP</div></div>
+      <div class="bar"><i id="xpBar"></i></div>
+      <div class="mini">
+        <div>解いた問題<b id="stDone">0</b></div>
+        <div>正答率<b id="stRate">-</b></div>
+        <div>最大コンボ<b id="stCombo">0</b></div>
+        <div>要復習<b id="stWrong">0</b></div>
+      </div>
+    </div>
+  </div></div>
+
+  <div class="wrap">
+    <div class="syncbar hidden" id="syncBar"></div>
+    <div class="sec">
+      <div class="modes">
+        <button class="mode main" id="mRandom"><div class="ic">🎯</div><h3>ランダム道場</h3><p>条件を決めてランダム出題。1問ごとに答え合わせ、連続正解でコンボボーナス。</p></button>
+        <button class="mode quick" id="mQuick"><div class="ic">⚡</div><h3>ぱっと見道場</h3><p>計算のいらない問題だけを厳選してランダム出題。無機・有機の知識チェックに。<span id="quickN"></span></p></button>
+        <button class="mode" id="mYear"><div class="ic">📝</div><h3>本番演習</h3><p>1年分の無機・有機をタイマーつきで通し解き。採点は最後にまとめて。</p></button>
+        <button class="mode" id="mPick"><div class="ic">🗂</div><h3>えらんで出題</h3><p>年度・大問・分野・タイプ（知識／考察／計算）で絞り、一覧から選んで解く。</p></button>
+        <button class="mode" id="mWrong"><div class="ic">🔁</div><h3>復習モード</h3><p>最後に間違えた問題だけを出題。<span id="wrongN"></span></p></button>
+        <button class="mode" id="mStar"><div class="ic">⭐</div><h3>ブックマーク</h3><p>あとで見直す印をつけた問題。<span id="starN"></span></p></button>
+        <button class="mode" id="mStats"><div class="ic">📊</div><h3>成績</h3><p>分野別・年度別の正答率をチェック。</p></button>
+        <button class="mode" id="mSet"><div class="ic">⚙️</div><h3>設定</h3><p>操作ガイドの再表示・画像サイズなど。</p></button>
+        <button class="mode fb" id="mFb"><span class="ic">💬</span><h3>ご意見・不具合を送る</h3><p>使いにくいところなど</p></button>
+      </div>
+    </div>
+
+    <div class="sec note">
+      
+      記録はこの端末のブラウザにだけ保存されます。別の端末に移すときは、右上の 👤 から引き継げます。
+    </div>
+  </div>
+</section>
+
+<!-- ================= SETUP（モード選択のあとの詳細設定） ================= -->
+<section id="setup" class="hidden">
+  <div class="top"><div class="in"><button class="back" data-go="home">‹ もどる</button>
+    <div class="brand"><h1><small>詳細設定</small><span id="suTitle"></span></h1></div>
+    <div class="suDesc" id="suDesc" style="color:#fff;font-weight:600"></div></div></div>
+  <div class="wrap" style="padding-bottom:110px">
+    <div class="sec hidden" id="suExamBox"><h2>① 年度をえらぶ</h2><div class="yearlist" id="yearList"></div></div>
+    <div class="sec" id="suFilterBox"><h2 id="fH">出題条件</h2>
+      <div class="panel">
+        <div class="lbl">年度</div><div class="chips" id="fYears"></div>
+        <div id="suDai" class="hidden"><div class="lbl">大問</div><div class="chips" id="fDai"></div></div>
+        <div class="lbl">分野</div><div class="chips" id="fCats"></div>
+        <div id="suType"><div class="lbl">タイプ</div><div class="chips" id="fTypes"></div><div class="tnote" id="fTypeNote"></div></div>
+        <div id="suNum"><div class="lbl">問題数</div><div class="chips" id="fNum"></div></div>
+        <div id="suPri"><div class="lbl">優先</div><div class="chips" id="fPri"></div></div>
+        <div id="suOrd" class="hidden"><div class="lbl">出題順</div><div class="chips" id="fOrd"></div></div>
+      </div>
+    </div>
+    <div class="sec hidden" id="suTableBox"><h2 id="tblH">問題一覧</h2>
+      <div class="tools"><button class="chip" id="tAll">全選択</button><button class="chip" id="tNone">全解除</button><span class="tn" id="tNote">見出しタップで並べ替え・▶で1問だけ</span></div>
+      <div class="tblwrap"><table id="tbl"></table></div>
+    </div>
+  </div>
+  <div class="startbar"><div class="in"><div class="cnt" id="poolCount"></div><button class="btn go" id="suStart">スタート</button></div></div>
+</section>
+
+<!-- ================= QUIZ ================= -->
+<section id="quiz" class="hidden">
+  <div class="qbar"><div class="in">
+    <button class="x" id="qQuit">‹ もどる</button>
+    <div class="prog"><div class="t"><span id="qProgT">1 / 10</span><span id="qModeT"></span></div><div class="bar"><i id="qProg"></i></div></div>
+    <div class="combo" id="qCombo"></div>
+  </div></div>
+  <div id="qTools"><!-- iPad横向きなど横長の画面では、このまとまりごと右側の解答パネルへ移す（qLayout） -->
+  <div class="meta" id="qMeta"></div>
+  <div class="navdots hidden" id="qDots"></div>
+  <div class="zoom">
+    <button data-z="0.8">小</button><button data-z="0.92">標準</button><button data-z="1.3">大</button><button data-z="1.8">特大</button>
+    <span class="hint">ピンチでも拡大できます</span>
+    <button class="peekb hidden" id="qPeek">📖 同じ大問を見る</button>
+    <div class="tip hidden" id="qTip">図や文章が見当たらないときはここ！<br>このボタンで、同じ大問のほかの問題（リード文や図）を見られます。<button id="qTipOk">わかった</button></div>
+  </div>
+  <div class="memobar"><button id="mmOn">✏️ メモを書く</button><span class="hint" id="mmNote">画像に手書きで書き込めます（次の問題へ進むと消えます）</span></div>
+  </div>  <div class="qimg" id="qImgWrap"><div class="qbox" id="qBox"><img id="qImg" alt="問題"><canvas id="qMemo"></canvas></div></div>
+  <div class="mmfloat hidden" id="mmFloat"><div class="in"><b>✏️ メモ中<small>1本指で書く／2本指で拡大・移動</small></b><button id="mmFit">🔍等倍</button><button id="mmUndo">↶ 戻す</button><button id="mmClear">🗑 全消し</button><button class="end" id="mmOff">おわる</button></div></div>
+  <div class="spacer"></div>
+
+  <div class="sheet" id="sheet"><div class="in">
+    <div class="head"><span>解答欄</span><span class="r"><button id="qStar">☆ ブックマーク</button></span></div>
+    <div id="mRows"></div>
+    <div id="fbBox"></div>
+    <div class="actions" id="qActs"></div>
+  </div></div>
+</section>
+
+<!-- ================= RESULT ================= -->
+<section id="result" class="hidden">
+  <div class="top"><div class="in"><div class="brand"><h1><small id="resMode">結果</small>おつかれさま！</h1></div></div></div>
+  <div class="wrap">
+    <div class="score">
+      <div class="big" id="resScore">0<small>/10</small></div>
+      <div class="sub" id="resSub"></div>
+      <div class="hanko" id="resHanko">合格</div>
+    </div>
+    <div class="actions" style="margin-top:20px">
+      <button class="btn ghost" data-go="home">ホーム</button>
+      <button class="btn" id="resRetry">間違えた問題をもう一度</button>
+    </div>
+    <div class="rlist" id="resList"></div>
+    <div class="note" style="margin-top:10px">行をタップすると問題と正解を見直せます。<br><button class="linkb" id="resHow" style="margin-top:2px">スコアの計算方法 ›</button></div>
+  </div>
+</section>
+
+<!-- ================= STATS ================= -->
+<section id="stats" class="hidden">
+  <div class="top"><div class="in"><button class="back" data-go="home">‹ もどる</button>
+    <div class="brand"><h1><small>成績</small>きみの化学力</h1></div></div></div>
+  <div class="wrap">
+    <div class="sec"><h2>分野別</h2><div class="panel" id="sCat"></div></div>
+    <div class="sec"><h2>タイプ別</h2><div class="panel" id="sType"></div></div>
+    <div class="sec"><h2>年度別</h2><div class="panel" id="sYear"></div></div>
+    <div class="sec"><h2>本番演習の記録</h2><div class="panel" id="sExam"></div></div>
+    <div class="sec"><button class="danger" id="sReset">記録をすべてリセット</button></div>
+  </div>
+</section>
+
+<!-- ================= NOTICE ================= -->
+<section id="notice" class="hidden">
+  <div class="top"><div class="in"><button class="back" data-go="home">‹ もどる</button>
+    <div class="brand"><h1><small>お知らせ</small>運営からのおたより</h1></div></div></div>
+  <div class="wrap">
+    <div class="nst" id="nSt"></div>
+    <div id="nList"></div>
+  </div>
+</section>
+
+<!-- ================= INFO ================= -->
+<section id="info" class="hidden">
+  <div class="top"><div class="in"><button class="back" data-go="home">‹ もどる</button>
+    <div class="brand"><h1><small>使い方</small>しくみと問題パック</h1></div></div></div>
+  <div class="wrap">
+    <div class="chips" style="margin:-4px -4px 0"><button class="chip" data-i="score">スコアのしくみ</button><button class="chip" data-i="packs">問題パック・正解</button></div>
+    <div class="sec" id="i-score"><h2>スコアのしくみ</h2><div class="panel" id="iScore"></div></div>
+    <div class="sec" id="i-packs"><h2>読み込んだ問題パックと正解</h2><div class="panel" id="iPacks"></div></div>
+  </div>
+</section>
+
+<!-- ================= SETTINGS ================= -->
+<section id="settings" class="hidden">
+  <div class="top"><div class="in"><button class="back" data-go="home">‹ もどる</button>
+    <div class="brand"><h1><small>設定</small>操作ガイド・表示</h1></div></div></div>
+  <div class="wrap">
+    <div class="sec"><h2>操作ガイド（初めて使うときのヒント）</h2>
+      <div class="panel"><div id="setTips"></div>
+        <div class="note" style="margin-top:8px;font-size:12px">オンにすると、次にその画面を開いたとき、もう一度ガイドが出ます。</div>
+        <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="chip" id="setTipAll">すべてオンにする</button><button class="chip" id="setTipNone">すべてオフにする</button></div>
+      </div></div>
+    <div class="sec"><h2>問題画像の初期サイズ</h2>
+      <div class="panel"><div class="chips" id="setZoom"></div>
+        <div class="note" style="margin-top:6px;font-size:12px">問題を開いたときの大きさです。問題画面の「小・標準・大・特大」でも変えられます。</div></div></div>
+  </div>
+</section>
+
+<!-- ================= ACCOUNT ================= -->
+<section id="acct" class="hidden">
+  <div class="top"><div class="in"><button class="back" data-go="home">‹ もどる</button>
+    <div class="brand"><h1><small>アカウント</small>ログイン・引き継ぎ</h1></div></div></div>
+  <div class="wrap">
+    <div class="panel" id="iData"></div>
+  </div>
+</section>
+
+<div class="ov hidden" id="pkOv">
+  <div class="ph"><div class="in"><b id="pkT"></b><button id="pkX">✕ 閉じる</button></div></div>
+  <div class="bd" id="pkBody"></div>
+</div>
+<div class="modal hidden" id="xModal"><div class="box">
+  <h3 id="xTitle">読み込み</h3>
+  <div id="xBody"></div>
+  <div class="sm">「合わせる」は、問題ごとに解いた回数が多いほう・XPや最大コンボは大きいほうを採用し、ブックマークは足し合わせます。「上書き」はこの端末の記録を読み込むデータで置き換えます。</div>
+  <div class="row"><button class="btn ghost" id="xNo">やめる</button><button class="btn red" id="xRep">上書き</button><button class="btn" id="xMerge" style="background:var(--green2)">合わせる</button></div>
+</div></div>
+
+<div class="modal hidden" id="lbModal"><div class="box">
+  <h3>🏆 みんなのランキング</h3>
+  <div class="who" id="lbWho"></div>
+  <div class="row2"><button class="btn" id="lbTabW">今週</button><button class="btn ghost" id="lbTabT">累計</button></div>
+  <div id="lbList"></div>
+  <div class="sm" id="lbNote"></div>
+  <div class="row"><button class="btn ghost" id="lbClose">閉じる</button><button class="btn" id="lbJoin" style="background:var(--green2)">参加する</button><button class="btn" id="lbRef">更新</button></div>
+</div></div>
+
+<div class="tipshade hidden" id="qTipShade"></div>
+<div class="peek hidden" id="peek">
+  <div class="ph"><div class="in">
+    <div class="pt"><b id="peekT"></b><button id="peekX">✕ 閉じる</button></div>
+    <div class="pn">見るだけです（解答や記録には影響しません）。いま解いている問題は点線。</div>
+    <div class="pq" id="peekQs"></div>
+  </div></div>
+  <div class="qimg"><img id="peekImg" alt="同じ大問の問題"></div>
+</div>
+<div class="peek hidden" id="kai">
+  <div class="ph"><div class="in">
+    <div class="pt"><b id="kaiT"></b><button id="kaiX">✕ 閉じる</button></div>
+  </div></div>
+  <div class="qimg"><img id="kaiImg" alt="解説"><div class="note" id="kaiMsg" style="padding:24px 16px;text-align:center"></div></div>
+</div>
+<div class="pop" id="pop"></div>
+<div class="toast" id="toast"></div>
+<div class="modal hidden" id="fbModal"><div class="box">
+  <h3 id="fbTitle">間違いを報告</h3>
+  <div class="who" id="fbWho"></div>
+  <div id="fbQ">
+  <label class="ck"><input type="checkbox" value="正解が違う気がする">正解が違う気がする</label>
+  <label class="ck"><input type="checkbox" value="問題の画像が切れている・読めない">問題の画像が切れている・読めない</label>
+  <label class="ck"><input type="checkbox" value="問題の番号や大問がずれている">問題の番号や大問がずれている</label>
+  <label class="ck"><input type="checkbox" value="解説リンクがおかしい">解説リンクがおかしい</label>
+  </div>
+  <div id="fbG">
+  <label class="ck"><input type="checkbox" value="動かない・表示がおかしい">動かない・表示がおかしい</label>
+  <label class="ck"><input type="checkbox" value="使いにくいところがある">使いにくいところがある</label>
+  <label class="ck"><input type="checkbox" value="こんな機能がほしい">こんな機能がほしい</label>
+  </div>
+  <textarea id="fbText" placeholder="気づいたこと（任意）"></textarea>
+  <div class="row"><button class="btn ghost" id="fbCancel">やめる</button><button class="btn" id="fbCopy" style="background:var(--green2)">コピー</button><button class="btn red" id="fbSend">送る</button></div>
+  <div class="sm" id="fbHint"></div>
+</div></div>
+<div id="loading" style="position:fixed;inset:0;background:var(--green);color:#f3ecd8;display:flex;align-items:center;justify-content:center;flex-direction:column;z-index:50;font-weight:800">
+  <div style="font-size:22px;letter-spacing:.1em">無機・有機道場</div>
+  <div id="loadMsg" style="margin-top:10px;font-size:13px;opacity:.8">問題を読み込み中 …</div>
+</div>
+
+<!-- 問題の目録（どの問題パックを読み込むか）。手順の説明もこのファイルの先頭にあります -->
+<script src="questions/index.js"></script>
+<script>
+/* =====================================================================
+ * 共テ化学 無機・有機道場 ― ゲーム本体（共テ地理 過去問道場をもとに作成）
+ * 問題データは questions/ フォルダの問題パック（*.js）から読み込む。
+ * 問題を追加・修正するときは、このファイルではなく questions/ を触る。
+ * ===================================================================== */
+var PACKS = [], IMGS = {}, LOAD_ERRORS = [];
+function QPACK(p){ PACKS.push(p); }
+function QIMG(id, map){ IMGS[id] = map; }
+var KAIS = {}, KAIS_LOADING = {};
+function KAI(id, map){ KAIS[id] = map; }   // questions/kaisetsu/<年>.js（解説画像）が呼ぶ
+
+(function loadPacks(){
+  var list = window.QUESTION_PACKS;
+  if (!list || !list.length) {
+    document.getElementById("loadMsg").textContent = "questions/index.js が見つからないか、QUESTION_PACKS が空です";
+    return;
+  }
+  var left = list.length;
+  list.forEach(function(file){
+    var s = document.createElement("script");
+    s.src = "questions/" + file; s.async = false;
+    s.onload = function(){ if(--left === 0) boot(); };
+    s.onerror = function(){ LOAD_ERRORS.push(file + " を読み込めませんでした（ファイル名を確認）"); if(--left === 0) boot(); };
+    document.body.appendChild(s);
+  });
+})();
+
+function boot(){
+"use strict";
+var CAT_ORDER=["無機","有機","高分子"];
+var RANKS=[[0,"試験管みならい"],[100,"炎色反応ウォッチャー"],[300,"沈殿カラー鑑定士"],[600,"官能基ハンター"],[1000,"異性体コレクター"],[1600,"共テ化学 有段者"],[2400,"共テ化学 師範"],[3500,"化学の仙人"]];
+var LV=[{k:0,t:"知識",ic:"⚡",d:"知っていればぱっと見で解ける"},{k:1,t:"考察",ic:"💭",d:"計算なし・少し考える"},{k:2,t:"計算",ic:"🧮",d:"計算がいる"}];
+var KEY="kyoute-kagaku-dojo-v1";
+var $=function(id){return document.getElementById(id)};
+
+/* ---------- 問題データを組み立てる ---------- */
+var QDATA=[],BYID={},PK={},CATS=CAT_ORDER.slice();
+function pad(n){return n<10?"0"+n:String(n)}
+PACKS.sort(function(a,b){return a.id<b.id?1:-1});
+PACKS.forEach(function(p){
+  if(PK[p.id]){LOAD_ERRORS.push("パックID「"+p.id+"」が重複しています");return;}
+  p.name=/^\d{4}$/.test(p.short||p.id)?(p.short||p.id)+"年":(p.short||p.id);
+  p.count=0;PK[p.id]=p;
+  var imgs=IMGS[p.id]||{};
+  (p.questions||[]).forEach(function(x){
+    var dm=(p.daimon||[])[x.d-1]||{};
+    var bad=[];
+    if(!imgs[x.no]&&!p.img)bad.push("画像なし");
+    if(!x.marks||!x.marks.length)bad.push("正解なし");
+    if(!dm.title)bad.push("daimon["+(x.d-1)+"]なし");
+    if(bad.length){LOAD_ERRORS.push(p.id+" の no."+x.no+"："+bad.join("・"));if(!imgs[x.no]&&!p.img)return;}
+    var mk=(x.marks||[]).map(function(m){return [m[0],m[1]===0?10:m[1],m[2]||""]});   // 正解「0」は内部では 10 として扱う
+    var q={id:p.id+"-"+pad(x.no),y:p.id,no:x.no,d:x.d,q:x.q,m:mk,c:x.cat||dm.cat||"その他",t:dm.title||"",ex:dm.explain||"",
+      lv:(x.lv===0||x.lv===1||x.lv===2)?x.lv:1,dg:!!x.dg||mk.some(function(m){return m[1]===10})};
+    if(CATS.indexOf(q.c)<0)CATS.push(q.c);
+    QDATA.push(q);BYID[q.id]=q;p.count++;
+  });
+});
+var PIDS=PACKS.map(function(p){return p.id});
+/* 問題画像の場所。分割済みのパック（"img" あり）は questions/img/<年>/<番号2桁>.jpg を1枚ずつ読む（軽い）。
+   画像を埋め込んだままの古い形式のパック（QIMG）もそのまま使える */
+function qsrc(q){
+  var m=IMGS[q.y];if(m&&m[q.no])return "data:image/jpeg;base64,"+m[q.no];
+  return "questions/"+PK[q.y].img+pad(q.no)+".jpg";
+}
+
+/* ---------- 記録（localStorage） ---------- */
+var S=load();
+function load(){
+  var d=null;
+  try{d=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+  d=d||{};
+  d.h=d.h||{}; d.xp=d.xp||0; d.best=d.best||0; d.star=d.star||{}; d.exams=d.exams||[];
+  if(!d.f||!d.f.off)d.f={off:[],offc:[],num:10,pri:"none"};   // 除外リスト方式：新しいパックは自動でON
+  if(!d.pf||!d.pf.ys)d.pf={ys:null,ds:[],cs:[],ord:"table",un:{}}; // えらんで出題：ONリスト方式（空=すべて）。un=チェックを外した問題
+  if(!d.f.offt)d.f.offt=[];          // ランダム道場：外したタイプ（0知識 1考察 2計算）
+  if(d.f.qk!=="0"&&d.f.qk!=="01")d.f.qk="0";   // ぱっと見道場：0=知識だけ 01=考察もふくむ
+  if(!d.pf.ts)d.pf.ts=[];            // えらんで出題：タイプ（空=すべて）
+  return d;
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+
+/* ---------- helpers ---------- */
+var VIEW="home";
+function show(id,mode){
+  ["home","setup","quiz","result","stats","notice","info","acct","settings"].forEach(function(s){$(s).classList.toggle("hidden",s!==id)});
+  window.scrollTo(0,0);if(id==="home")renderHome();
+  if(mode!=="pop"){try{var st={v:id};if(mode==="replace"||id===VIEW)history.replaceState(st,"");else history.pushState(st,"");}catch(e){}}
+  VIEW=id;
+  if(id!=="quiz"&&typeof mmSet==="function")mmSet(false);
+  if(typeof qLayout==="function")qLayout();
+}
+try{history.replaceState({v:"home"},"")}catch(e){}
+window.addEventListener("popstate",function(e){
+  if(PEEK.open){closePeek();return;}
+  if(KAI_S.open){closeKai();return;}
+  if(OV.open){closeOv();return;}
+  var v=(e.state&&e.state.v)||"home";
+  if(VIEW==="quiz"&&R&&R.mode==="exam"&&!Object.keys(R.res).length&&!R.back){
+    if(!window.confirm("採点前です。中断してもどりますか？（この回答は消えます）")){try{history.pushState({v:"quiz"},"")}catch(x){}return;}
+  }
+  if(VIEW==="quiz")stopTimer();
+  if(v==="result"){if(R&&R.back)R=R.back;if(!R||!R.ids||R.mode==="review")v="home";}
+  else if(v==="quiz")v="home";
+  show(v,"pop");
+});
+document.addEventListener("click",function(e){var t=e.target.closest("[data-go]");if(t){var g=t.getAttribute("data-go");if(g==="home"&&(VIEW==="setup"||VIEW==="stats"||VIEW==="notice"||VIEW==="info"||VIEW==="acct"||VIEW==="settings")&&history.length>1){history.back();return;}stopTimer();show(g);}});
+function circ(n){return n===10?"⓪":("①②③④⑤⑥⑦⑧⑨"[n-1]||String(n))}
+function ql(q){return q.t.indexOf(q.c)>=0?q.t:q.c+"｜"+q.t}
+function lvTag(q){var l=LV[q.lv];return l.ic+" "+l.t}
+function qname(q){return PK[q.y].name+" 第"+q.d+"問 問"+q.q}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function rankOf(xp){var r=RANKS[0],n=null;for(var i=0;i<RANKS.length;i++){if(xp>=RANKS[i][0]){r=RANKS[i];n=RANKS[i+1]||null}}return{r:r,n:n}}
+function fmt(s){s=Math.max(0,Math.floor(s));var m=Math.floor(s/60),x=s%60;return m+":"+(x<10?"0":"")+x}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+
+/* ---------- home ---------- */
+function renderHome(){
+  var done=0,cor=0,att=0,wrong=0;
+  Object.keys(S.h).forEach(function(k){if(!BYID[k])return;var h=S.h[k];done++;att+=h.a;cor+=h.c;if(!h.last)wrong++;});
+  var rk=rankOf(S.xp);
+  $("rankName").textContent=rk.r[1];
+  $("xpText").textContent=S.xp+" XP"+(rk.n?"（次まで "+(rk.n[0]-S.xp)+"）":"");
+  $("xpBar").style.width=(rk.n?((S.xp-rk.r[0])/(rk.n[0]-rk.r[0])*100):100)+"%";
+  $("stDone").textContent=done+"/"+QDATA.length;
+  $("stRate").textContent=att?Math.round(cor/att*100)+"%":"-";
+  $("stCombo").textContent=S.best;
+  $("stWrong").textContent=wrong;
+  $("wrongN").textContent="（"+wrong+"問）";
+  $("quickN").textContent="（知識 "+QDATA.filter(function(q){return q.lv===0}).length+"問 ／ 計算なし "+QDATA.filter(function(q){return q.lv<=1}).length+"問）";
+  updBadge();renderSync();
+  $("starN").textContent="（"+Object.keys(S.star).filter(function(k){return BYID[k]}).length+"問）";
+  var ys=PIDS.filter(function(x){return /^\d{4}$/.test(x)}).sort();
+  $("stamp").textContent=ys.length?(ys[0]===ys[ys.length-1]?ys[0]:ys[0]+"–"+ys[ys.length-1]):"";
+}
+function chipGroup(el,items,isOn,onTap){
+  el.innerHTML="";
+  items.forEach(function(it){
+    var b=document.createElement("button");b.className="chip"+(isOn(it.v)?" on":"");b.textContent=it.t;
+    b.onclick=function(){onTap(it.v);save();renderFilters();};el.appendChild(b);
+  });
+}
+function toggleOff(off,all,v){var i=off.indexOf(v);if(i>=0)off.splice(i,1);else if(all.filter(function(x){return off.indexOf(x)<0}).length>1)off.push(v);}
+var SU={mode:"random",exam:null};
+var MODES={
+  random:{t:"ランダム道場",d:"条件を決めて、ランダムに出題。1問ごとに答え合わせ、連続正解でコンボボーナス。"},
+  quick:{t:"ぱっと見道場",d:"計算のいらない問題だけを厳選してランダムに出題。知識だけでサクサク解ける問題で、無機・有機の暗記をチェック。"},
+  pick:{t:"えらんで出題",d:"年度・大問・分野・タイプで絞り込み、一覧のチェックで解く問題を選びます。行タップでチェックのON/OFF、「▶」でその1問だけ解けます。"},
+  wrong:{t:"復習モード",d:"最後に間違えた問題の一覧です。出題したい問題にチェックを入れてスタート。行の「▶」でその1問だけ解けます。"},
+  star:{t:"ブックマーク",d:"ブックマークした問題の一覧です。出題したい問題にチェックを入れてスタート。★で印を外せます。"},
+  exam:{t:"本番演習",d:"1年分の無機・有機の大問を通しで解きます。制限時間つきで、採点は最後にまとめて。時間切れでも続けられます（タイマーが赤くなるだけ）。"}
+};
+function pickRows(){
+  var pf=S.pf,ys=pf.ys||[];
+  return QDATA.filter(function(q){return (!ys.length||ys.indexOf(q.y)>=0)&&(!pf.ds.length||pf.ds.indexOf(q.d)>=0)&&(!pf.cs.length||pf.cs.indexOf(q.c)>=0)&&(!pf.ts.length||pf.ts.indexOf(q.lv)>=0)});
+}
+function onList(list,v){var i=list.indexOf(v);if(i>=0)list.splice(i,1);else list.push(v);}
+function basePool(){
+  if(SU.mode==="wrong")return QDATA.filter(function(q){var h=S.h[q.id];return h&&!h.last});
+  if(SU.mode==="star")return QDATA.filter(function(q){return S.star[q.id]});
+  return QDATA;
+}
+function typeOk(q){var f=S.f;if(SU.mode==="quick")return q.lv<=(f.qk==="01"?1:0);if(SU.mode==="random")return f.offt.indexOf(q.lv)<0;return true;}
+function pool(){var f=S.f;return basePool().filter(function(q){return f.off.indexOf(q.y)<0&&f.offc.indexOf(q.c)<0&&typeOk(q)})}
+function weak(q){var h=S.h[q.id];if(!h)return 0.5;return (h.last?0:1)+(h.a-h.c)/(h.a+1);}
+function openSetup(mode){
+  if((mode==="wrong"||mode==="star")&&!(SU.mode=mode,basePool().length)){toast(mode==="wrong"?"復習する問題はまだありません":"ブックマークはまだありません");return;}
+  SU.mode=mode;
+  $("suTitle").textContent=MODES[mode].t;$("suDesc").textContent=MODES[mode].d;
+  var ex=mode==="exam";
+  $("suExamBox").classList.toggle("hidden",!ex);
+  var tb=(mode==="wrong"||mode==="star"),pk=mode==="pick";
+  $("suFilterBox").classList.toggle("hidden",ex||tb);
+  $("suTableBox").classList.toggle("hidden",!(tb||pk));
+  $("suDai").classList.toggle("hidden",!pk);$("suOrd").classList.toggle("hidden",!pk);$("suNum").classList.toggle("hidden",pk);
+  $("fH").textContent=pk?"しぼりこみ":"出題条件";
+  if(pk){
+    if(S.pf.ys===null){var yl=PIDS.slice().sort();S.pf.ys=yl.length?[yl[yl.length-1]]:[];save();}  // 初回は最新年度だけ
+    SU.sort={k:"id",d:1};$("tblH").textContent="問題一覧";
+  }
+  if(tb){SU.rows=basePool().slice();SU.sel={};SU.rows.forEach(function(q){SU.sel[q.id]=true});SU.sort={k:"id",d:1};$("tblH").textContent=(mode==="wrong"?"間違えた問題":"ブックマークした問題")+"一覧";}
+  if(ex){
+    var ok=PACKS.some(function(p){return p.id===SU.exam&&p.count});
+    if(!ok){var f=PACKS.filter(function(p){return p.count})[0];SU.exam=f?f.id:null;}
+    renderExamList();
+  }
+  show("setup");renderFilters();
+}
+function renderExamList(){
+  var el=$("yearList");el.innerHTML="";
+  PACKS.forEach(function(p){
+    if(!p.count)return;
+    var best=null;S.exams.forEach(function(e){if(String(e.y)===p.id&&(best===null||e.s>best.s))best=e});
+    var b=document.createElement("button");b.className="yr"+(SU.exam===p.id?" on":"");
+    b.innerHTML="<em>"+(best?"ベスト "+best.s+"/"+best.n:"未挑戦")+"</em><b>"+esc(p.name)+"</b><span>"+esc(p.label+" "+(p.exam||""))+" ・ "+p.count+"問 ・ "+(p.minutes||60)+"分</span>";
+    b.onclick=function(){SU.exam=p.id;renderExamList();renderFilters();};
+    el.appendChild(b);
+  });
+}
+function rateOf(q){var h=S.h[q.id];return h&&h.a?h.c/h.a:-1}
+function sortRows(){
+  var k=SU.sort.k,d=SU.sort.d;
+  SU.rows.sort(function(a,b){
+    var x,y;
+    if(k==="y"){x=a.y;y=b.y}else if(k==="c"){x=a.c;y=b.c}else if(k==="t"){x=a.lv;y=b.lv}else if(k==="r"){x=rateOf(a);y=rateOf(b)}else if(k==="l"){x=(S.h[a.id]&&S.h[a.id].last)?1:0;y=(S.h[b.id]&&S.h[b.id].last)?1:0}else{x=a.id;y=b.id}
+    if(x===y)return a.id<b.id?1:-1;
+    return (x<y?-1:1)*d;
+  });
+}
+function renderTable(){
+  if(SU.mode==="pick"){SU.rows=pickRows();SU.sel={};SU.rows.forEach(function(q){SU.sel[q.id]=!S.pf.un[q.id]});}
+  sortRows();
+  var star=SU.mode==="star",cols=[["","",1],["id","問題"],["c","分野・内容"],["t","タイプ"],["l","前回"],["r","正答率"]];
+  if(star)cols.push(["","★",1]);
+  cols.push(["","",1]);
+  var h="<thead><tr>"+cols.map(function(c){
+    var mark=(c[0]&&SU.sort.k===c[0])?(SU.sort.d>0?" ▲":" ▼"):"";
+    return '<th'+(c[0]?' data-k="'+c[0]+'"':' class="nos"')+'>'+c[1]+mark+"</th>";
+  }).join("")+"</tr></thead><tbody>";
+  SU.rows.forEach(function(q){
+    var hh=S.h[q.id]||{a:0,c:0,last:false},on=SU.sel[q.id];
+    h+='<tr data-id="'+q.id+'"'+(on?"":' class="off"')+'><td class="c"><input type="checkbox" data-ck="'+q.id+'"'+(on?" checked":"")+'></td>'+
+      '<td class="nw"><b>'+esc(PK[q.y].name)+'</b><br>第'+q.d+'問 問'+q.q+'</td><td class="ttl">'+esc(ql(q))+'</td><td class="c"><span class="lvb lv'+q.lv+'">'+lvTag(q)+'</span></td>'+
+      '<td class="c">'+(hh.a?(hh.last?'<span class="o">○</span>':'<span class="x">×</span>'):"－")+'</td>'+
+      '<td class="nw">'+(hh.a?Math.round(hh.c/hh.a*100)+"%<br>"+hh.c+"/"+hh.a:"－")+'</td>'+
+      (star?'<td class="c"><button class="stb" data-st="'+q.id+'">'+(S.star[q.id]?"★":"☆")+"</button></td>":"")+
+      '<td class="c"><button class="go1" data-go1="'+q.id+'">▶</button></td></tr>';
+  });
+  $("tbl").innerHTML=h+"</tbody>";
+  var n=SU.rows.filter(function(q){return SU.sel[q.id]}).length;
+  $("poolCount").textContent="選択 "+n+" / "+SU.rows.length+" 問";
+  $("suStart").disabled=!n;
+}
+$("tbl").addEventListener("click",function(e){
+  var t=e.target,th=t.closest("th[data-k]");
+  if(th){var k=th.getAttribute("data-k");if(SU.sort.k===k)SU.sort.d*=-1;else SU.sort={k:k,d:1};renderTable();return;}
+  var g=t.closest("[data-go1]");if(g){start([g.getAttribute("data-go1")],"practice",MODES[SU.mode].t+"（1問）");return;}
+  var st=t.closest("[data-st]");if(st){var id=st.getAttribute("data-st");if(S.star[id])delete S.star[id];else S.star[id]=1;save();st.textContent=S.star[id]?"★":"☆";return;}
+  var tr=t.closest("tr[data-id]");if(tr){var id2=tr.getAttribute("data-id");SU.sel[id2]=!SU.sel[id2];syncPick();renderTable();}
+});
+$("tAll").onclick=function(){SU.rows.forEach(function(q){SU.sel[q.id]=true});syncPick();renderTable()};
+$("tNone").onclick=function(){SU.rows.forEach(function(q){SU.sel[q.id]=false});syncPick();renderTable()};
+function syncPick(){  // えらんで出題のチェック状態を記録に残す（次回もそのまま）
+  if(SU.mode!=="pick")return;
+  SU.rows.forEach(function(q){if(SU.sel[q.id])delete S.pf.un[q.id];else S.pf.un[q.id]=1});save();
+}
+function renderFilters(){
+  if(SU.mode==="wrong"||SU.mode==="star"){renderTable();return;}
+  if(SU.mode==="pick"){
+    $("suPri").classList.add("hidden");
+    $("suType").classList.remove("hidden");
+    var pf=S.pf,allY=PACKS.filter(function(p){return p.count}).map(function(p){return{v:p.id,t:p.short||p.id}});
+    var dmax=0;QDATA.forEach(function(q){if(q.d>dmax)dmax=q.d});
+    var allD=[];for(var d=1;d<=dmax;d++)allD.push({v:d,t:"第"+d+"問"});
+    function grp(el,items,list){
+      chipGroup(el,[{v:"*",t:"すべて"}].concat(items),function(v){return v==="*"?!list.length:list.indexOf(v)>=0},
+        function(v){if(v==="*")list.length=0;else onList(list,v);});
+    }
+    grp($("fYears"),allY,pf.ys);
+    grp($("fDai"),allD,pf.ds);
+    grp($("fCats"),CATS.map(function(c){return{v:c,t:c}}),pf.cs);
+    grp($("fTypes"),LV.map(function(l){return{v:l.k,t:l.ic+" "+l.t}}),pf.ts);
+    $("fTypeNote").innerHTML=typeNote();
+    chipGroup($("fOrd"),[{v:"table",t:"一覧の順"},{v:"shuffle",t:"シャッフル"}],function(v){return pf.ord===v},function(v){pf.ord=v});
+    renderTable();return;
+  }
+  var f=S.f,ex=SU.mode==="exam";
+  $("suPri").classList.toggle("hidden",SU.mode!=="random"&&SU.mode!=="quick");
+  $("suType").classList.toggle("hidden",ex);
+  var n;
+  if(ex){var p=PK[SU.exam];n=p?p.count:0;$("poolCount").textContent=p?p.name+"　"+n+"問・"+(p.minutes||60)+"分":"";}
+  else{
+    chipGroup($("fYears"),PACKS.map(function(p){return{v:p.id,t:p.short||p.id}}),function(v){return f.off.indexOf(v)<0},function(v){toggleOff(f.off,PIDS,v)});
+    chipGroup($("fCats"),CATS.map(function(c){return{v:c,t:c}}),function(v){return f.offc.indexOf(v)<0},function(v){toggleOff(f.offc,CATS,v)});
+    if(SU.mode==="quick"){
+      chipGroup($("fTypes"),[{v:"0",t:"⚡ 知識だけ"},{v:"01",t:"⚡ 知識 ＋ 💭 考察（計算なし）"}],function(v){return f.qk===v},function(v){f.qk=v});
+      $("fTypeNote").innerHTML="⚡ 知識 … 正誤・性質・反応など、知っていればぱっと見で解ける問題<br>💭 考察 … 計算はいらないが、異性体を数える・実験や分離の流れを追うなど少し考える問題";
+    }else{
+      chipGroup($("fTypes"),LV.map(function(l){return{v:l.k,t:l.ic+" "+l.t}}),function(v){return f.offt.indexOf(v)<0},function(v){toggleOff(f.offt,[0,1,2],v)});
+      $("fTypeNote").innerHTML=typeNote();
+    }
+    chipGroup($("fNum"),[5,10,20,30,0].map(function(n){return{v:n,t:n?n+"問":"全部"}}),function(v){return f.num===v},function(v){f.num=v});
+    chipGroup($("fPri"),[{v:"none",t:"ランダム"},{v:"new",t:"未回答を優先"},{v:"weak",t:"苦手を優先"}],function(v){return f.pri===v},function(v){f.pri=v});
+    var total=pool().length;n=f.num?Math.min(f.num,total):total;
+    $("poolCount").textContent="対象 "+total+" 問 → 出題 "+n+" 問";
+  }
+  $("suStart").disabled=!n;
+}
+$("suStart").onclick=function(){
+  var m=SU.mode;
+  if(m==="exam"){
+    var p=PK[SU.exam];if(!p)return;
+    start(QDATA.filter(function(q){return q.y===p.id}).map(function(q){return q.id}),"exam",p.name+" 本番演習",p.id);return;
+  }
+  if(m==="wrong"||m==="star"||m==="pick"){
+    var ids=SU.rows.filter(function(q){return SU.sel[q.id]}).map(function(q){return q.id});
+    if(m==="pick"&&S.pf.ord==="shuffle")shuffle(ids);
+    start(ids,"practice",MODES[m].t);return;
+  }
+  var ps=shuffle(pool().slice());
+  if(m==="random"||m==="quick"){
+    if(S.f.pri==="new")ps.sort(function(a,b){return (S.h[a.id]?1:0)-(S.h[b.id]?1:0)});
+    if(S.f.pri==="weak")ps.sort(function(a,b){return weak(b)-weak(a)});
+  }
+  if(m==="star"&&!S.f.num)ps.sort(function(a,b){return a.id<b.id?-1:1});
+  if(S.f.num)ps=ps.slice(0,S.f.num);
+  start(ps.map(function(q){return q.id}),"practice",MODES[m].t);
+};
+$("mRandom").onclick=function(){openSetup("random")};
+$("mQuick").onclick=function(){openSetup("quick")};
+function typeNote(){var c=[0,0,0];QDATA.forEach(function(q){c[q.lv]++});return LV.map(function(l){return l.ic+" "+l.t+"（"+c[l.k]+"問）… "+l.d}).join("<br>");}
+$("mWrong").onclick=function(){openSetup("wrong")};
+$("mPick").onclick=function(){openSetup("pick")};
+$("mStar").onclick=function(){openSetup("star")};
+$("mYear").onclick=function(){openSetup("exam")};
+$("mFb").onclick=function(){openFb(null)};
+/* ---------- 設定 ---------- */
+function renderSettings(){
+  $("setTips").innerHTML=TUTS.map(function(t){var on=!tipSeen(t.id);
+    return '<label class="ck" style="display:flex;align-items:center;gap:10px;padding:9px 10px;border:1.5px solid var(--line);border-radius:10px;margin:6px 0;background:#fff;font-size:14px"><input type="checkbox" data-tut="'+t.id+'"'+(on?" checked":"")+'><span><b>'+esc(t.name)+'</b><br><small style="color:var(--ink2,#666)">'+esc(t.desc)+(on?"（まだ見ていない／次に表示）":"（表示済み）")+'</small></span></label>';}).join("");
+  Array.prototype.forEach.call($("setTips").querySelectorAll("input[data-tut]"),function(c){c.onchange=function(){tipMark(c.getAttribute("data-tut"),!c.checked);renderSettings();};});
+  var z=ZOOM();
+  var zb=$("setZoom");zb.innerHTML="";
+  [["小",0.8],["標準",0.92],["大",1.3],["特大",1.8]].forEach(function(a){
+    var b=document.createElement("button");b.className="chip"+(Math.abs(a[1]-z)<0.01?" on":"");b.textContent=a[0];
+    b.onclick=function(){S.zoom=a[1];save();renderSettings();};zb.appendChild(b);});
+}
+$("mSet").onclick=function(){renderSettings();show("settings");};
+$("setTipAll").onclick=function(){TUTS.forEach(function(t){tipMark(t.id,false)});renderSettings();toast("すべてのガイドを、次に開いたとき表示します");};
+$("setTipNone").onclick=function(){TUTS.forEach(function(t){tipMark(t.id,true)});renderSettings();toast("ガイドを出さないようにしました");};
+$("mStats").onclick=function(){renderStats();show("stats");};
+
+/* ---------- quiz engine ---------- */
+var R=null,timerId=null;
+function start(ids,mode,label,pack){
+  if(!ids.length){toast("条件に合う問題がありません");return;}
+  R={ids:ids,mode:mode,label:label,pack:pack||null,limit:((pack&&PK[pack].minutes)||60)*60,i:0,ans:{},res:{},combo:0,maxCombo:0,xp:0,t0:Date.now(),qt0:Date.now(),zoom:1};
+  ids.forEach(function(id){R.ans[id]=BYID[id].m.map(function(){return 0})});
+  $("qModeT").textContent=label;
+  $("qDots").classList.toggle("hidden",mode!=="exam");
+  updCombo();
+  show("quiz");
+  startTimer();
+  renderQ();
+}
+function ZOOM(){return S.zoom||0.92}
+/* ---------- 手書きメモ（問題ごとに線を座標で保存。拡大率を変えてもずれない） ---------- */
+var MKEY="kyoute-kagaku-dojo-memo-v1";
+try{localStorage.removeItem(MKEY)}catch(e){}   // 以前の版で保存したメモは消す（メモは、その場かぎり）
+var MM={on:false,id:null,strokes:[],cur:null,pid:null,lw:2,scale:1,blk:false,lt:0};
+var MMCOLOR="rgba(214,40,40,.9)";
+function mmLoad(id){
+  MM.id=id;MM.strokes=[];MM.cur=null;MM.pid=null;
+  if(MM.reset)MM.reset();
+  if(MM.on)mmSet(false);   // 問題が変わったらメモは閉じる
+  var c=$("qMemo");c.getContext("2d").clearRect(0,0,c.width,c.height);
+  mmBtns();
+}
+function mmSave(){}   // メモは保存しない（問題を移ると消える）
+function mmLayout(){
+  var c=$("qMemo"),im=$("qImg"),w=im.clientWidth,h=im.clientHeight;
+  if(!w||!h)return;
+  // 古いiPadはキャンバスが大きすぎると描けないので、画素数を約800万に抑える
+  var r=Math.min(window.devicePixelRatio||1,2,Math.sqrt(8e6/(w*h)));
+  c.width=Math.round(w*r);c.height=Math.round(h*r);
+  MM.scale=r;
+  mmDraw();
+}
+// 線の太さは「画面上でほぼ一定」にする（拡大するほど画像に対して細く書ける）。線ごとに画像幅に対する比率で持つ
+function mmLW(){var ww=Math.max(200,$("qImgWrap").clientWidth-28);return Math.max(1.4,ww*0.92*0.005);}
+function mmPath(ctx,s){
+  var c=ctx.canvas,W=c.width/10000,H=c.height/10000;
+  ctx.lineWidth=(s.w||0.006)*c.width;
+  ctx.beginPath();ctx.moveTo(s[0]*W,s[1]*H);
+  if(s.length===2)ctx.lineTo(s[0]*W+0.01,s[1]*H);
+  for(var i=2;i<s.length;i+=2)ctx.lineTo(s[i]*W,s[i+1]*H);
+  ctx.stroke();
+}
+function mmCtx(){var ctx=$("qMemo").getContext("2d");ctx.strokeStyle=MMCOLOR;ctx.lineWidth=MM.lw;ctx.lineCap="round";ctx.lineJoin="round";return ctx;}
+function mmDraw(){
+  var c=$("qMemo"),ctx=mmCtx();ctx.clearRect(0,0,c.width,c.height);
+  MM.strokes.forEach(function(s){mmPath(ctx,s)});
+  if(MM.cur&&MM.cur.length)mmPath(ctx,MM.cur);
+}
+function mmPt(e){
+  var r=$("qMemo").getBoundingClientRect();
+  var x=Math.round(Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*10000);
+  var y=Math.round(Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))*10000);
+  var s=MM.cur,n=s.length;
+  if(n&&Math.abs(s[n-2]-x)+Math.abs(s[n-1]-y)<12)return;  // 近すぎる点は省いて軽くする
+  s.push(x,y);
+  if(n){var ctx=mmCtx(),c=ctx.canvas,W=c.width/10000,H=c.height/10000;
+    ctx.lineWidth=(s.w||0.006)*c.width;
+    ctx.beginPath();ctx.moveTo(s[n-2]*W,s[n-1]*H);ctx.lineTo(x*W,y*H);ctx.stroke();}
+  else mmPath(mmCtx(),s);
+}
+function mmEnd(e){
+  if(e.pointerId!==MM.pid)return;
+  MM.pid=null;
+  if(MM.cur&&MM.cur.length){MM.strokes.push(MM.cur);mmSave();}
+  MM.cur=null;mmBtns();
+}
+/* 2本指でピンチ拡大・移動（メモ中のみ）。1本指は書く、2本指に増えたら書きかけの線は捨てて拡大・移動に切り替える */
+function mmLaySoon(){if(MM.lt)return;MM.lt=setTimeout(function(){MM.lt=0;mmLayout();},110);}
+/* ピンチ中はCSSのtransformだけで拡大・移動（再レイアウトなし＝なめらか）。指を離したときに本来の幅へ確定する */
+var PZ=null;
+function mmPinchStart(px,py){
+  var box=$("qBox"),r=box.getBoundingClientRect();
+  if(!r.width||!r.height){PZ=null;return;}
+  PZ={fx:(px-r.left)/r.width,fy:(py-r.top)/r.height,l:r.left,t:r.top,w:r.width,
+      cur:parseFloat(box.style.width)||((R&&R.zoom)||ZOOM())*100,s:1,nx:px,ny:py};
+  box.style.transformOrigin="0 0";box.style.willChange="transform";
+}
+function mmPinch(k,nx,ny){
+  if(!PZ)return;
+  var s=PZ.s*k,lo=50/PZ.cur,hi=400/PZ.cur;
+  s=Math.max(lo,Math.min(hi,s));PZ.s=s;PZ.nx=nx;PZ.ny=ny;
+  if(PZ.raf)return;
+  PZ.raf=requestAnimationFrame(function(){
+    if(!PZ)return;PZ.raf=0;
+    var box=$("qBox"),hh=PZ.hh||(PZ.hh=box.offsetHeight);
+    var tx=PZ.nx-PZ.fx*PZ.w*PZ.s-PZ.l,ty=PZ.ny-PZ.fy*hh*PZ.s-PZ.t;
+    box.style.transform="translate("+tx+"px,"+ty+"px) scale("+PZ.s+")";
+  });
+}
+function mmPinchEnd(){
+  if(!PZ)return;
+  var box=$("qBox"),wrap=$("qImgWrap"),z=PZ;PZ=null;
+  if(z.raf)cancelAnimationFrame(z.raf);
+  box.style.transform="";box.style.willChange="";box.style.transformOrigin="";
+  box.style.width=(z.cur*z.s)+"%";
+  var r2=box.getBoundingClientRect();
+  wrap.scrollLeft+=(r2.left+z.fx*r2.width)-z.nx;
+  window.scrollBy(0,(r2.top+z.fy*r2.height)-z.ny);
+  mmLayout();
+}
+(function(){
+  var c=$("qMemo"),PT={},G=null;
+  function touches(){var a=[];for(var k in PT)if(PT[k].t!=="pen")a.push(PT[k]);return a;}
+  function gInfo(){var a=touches();if(a.length<2)return null;var p=a[0],q=a[1];
+    return {mx:(p.x+q.x)/2,my:(p.y+q.y)/2,d:Math.max(10,Math.hypot(p.x-q.x,p.y-q.y))};}
+  function gEnd(){if(!G)return;G=null;mmPinchEnd();}
+  // 指が離れた通知（pointerup）を取りこぼすと、消えない「幽霊の指」が残り、1本指でも2本指扱いになる。
+  // 最初の指(isPrimary)が置かれた時点・全部の指が離れた時点で、残っている指の記録を全部捨てる
+  function clearTouches(){
+    for(var k in PT)if(PT[k].t!=="pen")delete PT[k];
+    if(G)gEnd();
+    if(!Object.keys(PT).length)MM.blk=false;
+  }
+  MM.reset=clearTouches;
+  document.addEventListener("touchend",function(e){if(!e.touches.length)clearTouches();},true);
+  document.addEventListener("touchcancel",function(e){if(!e.touches.length)clearTouches();},true);
+  window.addEventListener("blur",clearTouches);
+  document.addEventListener("visibilitychange",clearTouches);
+  c.addEventListener("pointerdown",function(e){
+    if(e.pointerType==="touch"&&e.isPrimary){
+      clearTouches();
+      if(MM.pid!==null&&!MM.penStroke){if(MM.cur&&MM.cur.length)MM.strokes.push(MM.cur);MM.cur=null;MM.pid=null;}   // 終わり損ねた線を片付ける
+    }
+    PT[e.pointerId]={x:e.clientX,y:e.clientY,t:e.pointerType};
+    if(!MM.on)return;
+    if(!G&&e.pointerType!=="pen"&&!(MM.cur&&MM.penStroke)){
+      var g=gInfo();
+      if(g){  // 2本目の指 → 書きかけの線は捨てて拡大・移動へ
+        e.preventDefault();
+        if(MM.cur){MM.cur=null;MM.pid=null;mmDraw();}
+        G=g;MM.blk=true;mmPinchStart(g.mx,g.my);return;
+      }
+    }
+    if(G||MM.blk||MM.pid!==null)return;
+    e.preventDefault();MM.pid=e.pointerId;MM.penStroke=(e.pointerType==="pen");
+    try{c.setPointerCapture(e.pointerId)}catch(x){}
+    MM.cur=[];MM.cur.w=mmLW()/Math.max(1,$("qImg").clientWidth);mmPt(e);
+  });
+  c.addEventListener("pointermove",function(e){
+    var p=PT[e.pointerId];if(p){p.x=e.clientX;p.y=e.clientY;}
+    if(G){
+      e.preventDefault();
+      var g=gInfo();if(!g)return;
+      mmPinch(g.d/G.d,g.mx,g.my);
+      G=g;return;
+    }
+    if(e.pointerId!==MM.pid)return;e.preventDefault();
+    var list=e.getCoalescedEvents?e.getCoalescedEvents():[e];
+    (list.length?list:[e]).forEach(mmPt);
+  });
+  function up(e){
+    delete PT[e.pointerId];
+    if(G&&!gInfo())gEnd();
+    if(!Object.keys(PT).length){MM.blk=false;gEnd();}
+    mmEnd(e);
+  }
+  c.addEventListener("pointerup",up);c.addEventListener("pointercancel",up);
+  c.addEventListener("touchstart",function(e){if(MM.on)e.preventDefault()},{passive:false});  // 書いている間はスクロールさせない
+  c.addEventListener("touchmove",function(e){if(MM.on)e.preventDefault()},{passive:false});
+})();
+$("mmFit").onclick=function(){applyZoom();$("qImgWrap").scrollLeft=0;};
+function mmPlace(){var b=document.querySelector("#quiz .qbar");$("mmFloat").style.top=((b?b.getBoundingClientRect().bottom:60)+10)+"px";}
+function mmBtns(){
+  $("mmUndo").disabled=!MM.strokes.length;$("mmClear").disabled=!MM.strokes.length;
+  $("mmOn").textContent=MM.on?"✏️ メモ中（タップでおわる）":"✏️ メモを書く";
+  $("mmNote").textContent=MM.on?"2本指で拡大・移動（画面スクロールは画像の外をなぞる）":(MM.strokes.length?"次の問題へ進むと消えます":"画像に手書きで書き込めます（次の問題へ進むと消えます）");
+}
+function mmSet(on){
+  MM.on=!!on;$("qBox").classList.toggle("drawing",MM.on);$("mmFloat").classList.toggle("hidden",!MM.on);
+  if(MM.on)mmPlace();
+  mmBtns();
+}
+$("mmOn").onclick=function(){mmSet(!MM.on)};
+$("mmOff").onclick=function(){mmSet(false)};
+$("mmUndo").onclick=function(){MM.strokes.pop();mmSave();mmDraw();mmBtns();};
+$("mmClear").onclick=function(){if(window.confirm("この問題のメモを全部消しますか？")){MM.strokes=[];mmSave();mmDraw();mmBtns();}};
+$("qImg").addEventListener("load",function(){$("qBox").classList.remove("ld","er");mmLayout();});
+$("qImg").addEventListener("error",function(){$("qBox").classList.remove("ld");$("qBox").classList.add("er");});
+/* iPad横向きなど横長の画面：問題の情報・拡大・メモのまとまり(#qTools)を右側の解答パネルへ移す。
+   縦向きに戻したら元の位置（問題画像の上）へ戻す。条件はCSSの @media と同じにしておくこと */
+var WIDE_Q=window.matchMedia?window.matchMedia("(orientation:landscape) and (min-width:900px)"):null;
+function qLayout(){
+  var wide=!!(WIDE_Q&&WIDE_Q.matches),tools=$("qTools"),sin=$("sheet").querySelector(".in");
+  if(wide){if(tools.parentNode!==sin)sin.insertBefore(tools,sin.firstChild);}
+  else if(tools.parentNode!==$("quiz"))$("quiz").insertBefore(tools,$("qImgWrap"));
+  document.body.classList.toggle("qside",wide&&VIEW==="quiz");
+  if(VIEW!=="quiz")return;
+  var b=document.querySelector("#quiz .qbar");
+  if(b&&b.offsetHeight)document.documentElement.style.setProperty("--qbar-h",b.offsetHeight+"px");
+  document.documentElement.style.setProperty("--sheet-h",($("sheet").offsetHeight+16)+"px");
+}
+if(WIDE_Q){var qlCh=function(){qLayout();mmLayout();if(MM.on)mmPlace();};
+  if(WIDE_Q.addEventListener)WIDE_Q.addEventListener("change",qlCh);else if(WIDE_Q.addListener)WIDE_Q.addListener(qlCh);}
+window.addEventListener("resize",function(){qLayout();mmLayout();if(MM.on)mmPlace();});
+/* 長押しメニュー・ダブルタップ拡大を止める（touch-action に対応していない古い端末向けの保険） */
+document.addEventListener("contextmenu",function(e){if(e.target.tagName==="IMG"||e.target.tagName==="CANVAS")e.preventDefault();});
+(function(){
+  var last=0;
+  document.addEventListener("touchend",function(e){
+    var now=Date.now(),t=e.target;
+    if(now-last<350&&e.touches.length===0&&!(t.closest&&t.closest("button,a,input,select,textarea,label,[data-id]")))e.preventDefault();
+    last=now;
+  },{passive:false});
+})();
+
+/* ---------- 「世界の地誌」へのリンク（questions/chishi.js の表から作る） ---------- */
+function chishiUrl(l,from){
+  var t=l[1]||{},p=[];
+  ["go","mode","ov"].forEach(function(k){if(t[k])p.push(k+"="+encodeURIComponent(t[k]))});
+  if(from)p.push("from="+from);
+  return window.CHISHI.url+(p.length?"?"+p.join("&"):"")+(t.r?"#"+t.r:"");
+}
+function chishiDai(y,d){var C=window.CHISHI;return ((C&&C.daimon&&C.daimon[y])||[])[d-1]||[];}
+function chishiLinks(q){
+  var C=window.CHISHI;if(!C||!C.url)return [];
+  var key=q.y+"-"+q.d+"-"+q.q,out=[],seen={};
+  ((C.q&&C.q[key])||[]).concat(chishiDai(q.y,q.d)).forEach(function(l){if(l&&l[0]&&!seen[l[0]]&&out.length<6){seen[l[0]]=1;out.push({t:l[0],u:chishiUrl(l,key)});}});
+  return out;
+}
+function chishiHtml(q){
+  var L=chishiLinks(q);if(!L.length)return "";
+  return '<div class="chishi"><span class="ch">🗺 地誌で確認</span>'+L.map(function(x){return '<a href="'+esc(x.u)+'" target="_blank">'+esc(x.t)+"</a>"}).join("")+"</div>";
+}
+function chishiPk(y,d){
+  if(!window.CHISHI||!window.CHISHI.url)return "";
+  var L=chishiDai(y,d);if(!L.length)return "";
+  return "<br>"+L.map(function(l){return '<a href="'+esc(chishiUrl(l))+'" target="_blank">🗺 '+esc(l[0])+"</a>"}).join("　");
+}
+/* 世界の地誌から開いたとき：#q=2018-4-6（1問）／#d=2018-4（大問）／#y=2018（その年度をえらんで出題） */
+function openFromLink(){
+  var h=location.hash.replace(/^#/,""),m,y,d,list;
+  if(!/^[qdy]=\d{4}/.test(h))return;
+  try{history.replaceState({v:VIEW},"",location.pathname+location.search)}catch(e){}
+  if(VIEW==="quiz"&&R&&R.mode==="exam"&&!Object.keys(R.res).length){toast("本番演習の途中なので開きませんでした");return;}
+  stopTimer();
+  m=/^[qd]=(\d{4})-(\d+)(?:-(\d+))?$/.exec(h);
+  if(m){
+    y=m[1];d=+m[2];
+    list=QDATA.filter(function(x){return x.y===y&&x.d===d&&(!m[3]||x.q===+m[3])}).sort(function(a,b){return a.no-b.no});
+    if(list.length){start(list.map(function(x){return x.id}),"practice",m[3]?"リンクから（1問）":PK[y].name+" 第"+d+"問（リンクから）");return;}
+  }
+  y=h.slice(2,6);
+  if(PK[y]){S.pf.ys=[y];S.pf.ds=[];S.pf.cs=[];save();openSetup("pick");toast(PK[y].name+"の問題です。解きたい問題を選んでください");return;}
+  toast("リンク先の問題が見つかりませんでした");
+}
+window.addEventListener("hashchange",openFromLink);
+
+/* ---------- 同じ大問の問題を見る（図やリード文が前の問題にある時用） ---------- */
+var PEEK={open:false,q:null,sel:null};
+function sameDai(q){return QDATA.filter(function(x){return x.y===q.y&&x.d===q.d}).sort(function(a,b){return a.no-b.no})}
+function openPeek(){
+  var q=cur(),list=sameDai(q),i=list.indexOf(q);
+  PEEK.open=true;PEEK.q=q;
+  PEEK.sel=list[i>0?i-1:Math.min(1,list.length-1)];  // 図は前の問題にあることが多いので、1つ前から表示
+  $("peekT").textContent=PK[q.y].name+" 第"+q.d+"問";
+  renderPeek();
+  $("peek").classList.remove("hidden");document.body.style.overflow="hidden";
+  try{history.pushState({v:"quiz",peek:1},"")}catch(e){}
+}
+function renderPeek(){
+  var el=$("peekQs");el.innerHTML="";
+  sameDai(PEEK.q).forEach(function(x){
+    var b=document.createElement("button");
+    b.className=(x===PEEK.sel?"on":"")+(x===PEEK.q?" me":"");
+    b.textContent="問"+x.q;
+    b.onclick=function(){PEEK.sel=x;renderPeek();$("peek").scrollTop=0;};
+    el.appendChild(b);
+  });
+  var im=$("peekImg");im.src=qsrc(PEEK.sel);
+  im.style.width=((R&&R.zoom)||ZOOM())*100+"%";
+}
+function closePeek(){PEEK.open=false;$("peek").classList.add("hidden");document.body.style.overflow="";}
+/* ---------- 解説（問ごとの画像。questions/kaisetsu/<年>.js を開いたときに読み込む） ---------- */
+var KAI_S={open:false,q:null};
+function hasKai(q){var l=(window.KAISETSU||{})[q.y];return !!l&&l.indexOf(q.no)>=0;}
+function loadKai(y,cb){
+  if(KAIS[y])return cb();
+  if(KAIS_LOADING[y]){KAIS_LOADING[y].push(cb);return;}
+  KAIS_LOADING[y]=[cb];
+  var s=document.createElement("script");s.src="questions/kaisetsu/"+y+".js";
+  var done=function(){var l=KAIS_LOADING[y];delete KAIS_LOADING[y];l.forEach(function(f){f()});};
+  s.onload=done;s.onerror=function(){if(s.parentNode)s.parentNode.removeChild(s);done();};
+  document.body.appendChild(s);
+}
+function openKai(){
+  var q=cur();if(!hasKai(q))return;
+  KAI_S.open=true;KAI_S.q=q;
+  $("kaiT").textContent="📖 "+qname(q)+" の解説";
+  $("kai").classList.remove("hidden");$("kai").scrollTop=0;document.body.style.overflow="hidden";
+  try{history.pushState({v:"quiz",peek:1},"")}catch(e){}
+  var im=$("kaiImg"),msg=$("kaiMsg");
+  im.style.display="none";im.removeAttribute("src");msg.textContent="読み込み中…";
+  im.style.width=((R&&R.zoom)||ZOOM())*100+"%";
+  loadKai(q.y,function(){
+    if(!KAI_S.open||KAI_S.q!==q)return;
+    var d=KAIS[q.y]&&KAIS[q.y][q.no];
+    if(d){im.src="data:image/jpeg;base64,"+d;im.style.display="";msg.textContent="";}
+    else msg.textContent="解説を読み込めませんでした（通信を確認してもう一度ひらいてください）";
+  });
+}
+/* 解説・「同じ大問を見る」の画像もピンチで拡大（2本指のとき。1本指はふつうにスクロール） */
+function pinchView(imgId,wrapSel,scrollId){
+  var im=$(imgId),wrap=im.parentNode,sc=$(scrollId),Z=null;
+  function pts(e){var a=e.touches;return {x:(a[0].clientX+a[1].clientX)/2,y:(a[0].clientY+a[1].clientY)/2,d:Math.max(10,Math.hypot(a[0].clientX-a[1].clientX,a[0].clientY-a[1].clientY))};}
+  function end(){
+    if(!Z)return;var z=Z;Z=null;if(z.raf)cancelAnimationFrame(z.raf);
+    im.style.transform="";im.style.willChange="";im.style.transformOrigin="";
+    im.style.width=(z.cur*z.s)+"%";
+    var r=im.getBoundingClientRect();
+    wrap.scrollLeft+=(r.left+z.fx*r.width)-z.nx;sc.scrollTop+=(r.top+z.fy*r.height)-z.ny;
+  }
+  wrap.addEventListener("touchstart",function(e){
+    if(e.touches.length!==2)return;
+    if(Z)end();
+    var g=pts(e),r=im.getBoundingClientRect();if(!r.width||!r.height)return;
+    e.preventDefault();
+    Z={fx:(g.x-r.left)/r.width,fy:(g.y-r.top)/r.height,l:r.left,t:r.top,w:r.width,h:r.height,
+       cur:parseFloat(im.style.width)||92,s:1,d:g.d,nx:g.x,ny:g.y};
+    im.style.transformOrigin="0 0";im.style.willChange="transform";
+  },{passive:false});
+  wrap.addEventListener("touchmove",function(e){
+    if(!Z)return;
+    if(e.touches.length<2)return;
+    e.preventDefault();
+    var g=pts(e);
+    Z.s=Math.max(50/Z.cur,Math.min(400/Z.cur,Z.s*g.d/Z.d));Z.d=g.d;Z.nx=g.x;Z.ny=g.y;
+    if(Z.raf)return;
+    Z.raf=requestAnimationFrame(function(){
+      if(!Z)return;Z.raf=0;
+      im.style.transform="translate("+(Z.nx-Z.fx*Z.w*Z.s-Z.l)+"px,"+(Z.ny-Z.fy*Z.h*Z.s-Z.t)+"px) scale("+Z.s+")";
+    });
+  },{passive:false});
+  function te(e){if(Z&&e.touches.length<2)end();}
+  wrap.addEventListener("touchend",te);wrap.addEventListener("touchcancel",te);
+}
+pinchView("kaiImg",".qimg","kai");pinchView("peekImg",".qimg","peek");
+function closeKai(){KAI_S.open=false;$("kai").classList.add("hidden");document.body.style.overflow="";}
+$("kaiX").onclick=function(){if(KAI_S.open)history.back();};
+
+$("qPeek").onclick=function(){if(TIP)tipDone();openPeek();};  // ヒント中にボタン自体を押しても「わかった」扱い
+/* 初回ヒント：「わかった」を押すまで画面を暗くして、ほかの操作をできなくする */
+/* 操作ガイドの一覧。v を上げると、見終えた人にも（古い版しか見ていない人にも）もう一度出る。
+   S.tips[id] = 見終えた版の番号。以前の版（peek:1）までしか記録がない人は、版が上がったぶん再表示される */
+var TUTS=[{id:"peek",v:2,name:"「同じ大問を見る」ボタンの案内",desc:"図や文章が見当たらないときの場所を教えるガイド"}];
+function tutOf(id){for(var i=0;i<TUTS.length;i++)if(TUTS[i].id===id)return TUTS[i];return null;}
+function tipSeen(id){var t=tutOf(id);return !!(t&&S.tips&&(S.tips[id]||0)>=t.v);}
+function tipMark(id,on){var t=tutOf(id);if(!t)return;S.tips=S.tips||{};if(on)S.tips[id]=t.v;else delete S.tips[id];save();}
+var TIP=false;
+function showTip(){
+  TIP=true;document.body.classList.add("tipon");
+  var t=$("qTip");t.classList.remove("hidden");$("qTipShade").classList.remove("hidden");$("qPeek").classList.add("lift");
+  setTimeout(function(){t.classList.add("show")},30);
+}
+function hideTip(){
+  TIP=false;document.body.classList.remove("tipon");
+  $("qTip").classList.remove("show");$("qTip").classList.add("hidden");$("qTipShade").classList.add("hidden");$("qPeek").classList.remove("lift");
+}
+function tipDone(){tipMark("peek",true);hideTip();}  // 押したら記録（2回目以降は出さない）
+$("qTipOk").onclick=function(e){e.stopPropagation();tipDone();};
+$("peekX").onclick=function(){if(PEEK.open)history.back();};
+function cur(){return BYID[R.ids[R.i]]}
+function renderQ(){
+  var q=cur(),id=q.id,ex=R.mode==="exam",p=PK[q.y];
+  $("qProgT").textContent=(R.i+1)+" / "+R.ids.length;
+  $("qProg").style.width=((R.i+1)/R.ids.length*100)+"%";
+  var h=S.h[id];
+  $("qMeta").innerHTML='<span class="tag">'+esc(p.name+" "+p.label)+'</span><span class="tag">第'+q.d+"問 問"+q.q+'</span><span class="tag cat">'+esc(ql(q))+'</span><span class="tag lv lv'+q.lv+'">'+lvTag(q)+"</span>"+
+    (h&&!ex?'<span class="tag seen">'+(h.last?"前回○":"前回×")+"</span>":"")+'<span class="timer" id="qTimer"></span>';
+  mmLoad(q.id);
+  var qs=qsrc(q);
+  if($("qImg").getAttribute("src")!==qs){$("qBox").classList.add("ld");$("qBox").classList.remove("er");$("qImg").src=qs;}
+  var nx=R.ids[R.i+1];if(nx&&BYID[nx]){var pre=new Image();pre.src=qsrc(BYID[nx]);}   // 次の問題の画像を先に読んでおく
+  $("qPeek").classList.toggle("hidden",sameDai(q).length<2);
+  hideTip();
+  if(!tipSeen("peek")&&sameDai(q).length>1)showTip();  // どのモードでも、初めて問題を開いたとき（「わかった」を押すまで毎回）
+  applyZoom();
+  R.qt0=Date.now();R.qfrozen=null;
+  renderSheet();
+  renderDots();
+  tick();
+  window.scrollTo(0,0);$("qImgWrap").scrollLeft=0;
+}
+function renderDots(){
+  if(R.mode!=="exam")return;
+  var el=$("qDots");el.innerHTML="";
+  R.ids.forEach(function(id,k){
+    var b=document.createElement("button");b.textContent=k+1;
+    if(R.ans[id].every(function(v){return v>0}))b.className="done";
+    if(k===R.i)b.className+=" cur";
+    b.onclick=function(){R.i=k;renderQ()};el.appendChild(b);
+  });
+}
+function renderSheet(){
+  var q=cur(),id=q.id,graded=R.res[id]!==undefined&&R.mode!=="exam";
+  var rows=$("mRows");rows.innerHTML="";
+  var exp=expected(q,R.ans[id]),hasU=q.m.some(function(m){return m[2]==="u"});
+  q.m.forEach(function(mk,k){
+    var row=document.createElement("div");row.className="mrow";
+    row.innerHTML='<div class="mno">'+mk[0]+(mk[2]==="u"?'<small class="uo">順不同</small>':"")+'</div>';
+    var bb=document.createElement("div");bb.className="bubbles"+(q.dg?" dg":"");
+    var nums=[1,2,3,4,5,6,7,8,9];if(q.dg)nums.push(10);
+    nums.forEach(function(n){
+      var b=document.createElement("button");b.className="bub";b.textContent=n===10?"0":n;
+      var sel=R.ans[id][k]===n;
+      if(graded){
+        if(n===exp[k])b.className+=" ans"+(sel?" right":"");
+        else if(sel)b.className+=" wrong";
+      }else if(sel)b.className+=" sel";
+      b.onclick=function(){if(graded)return;R.ans[id][k]=(R.ans[id][k]===n?0:n);renderSheet();renderDots();};
+      bb.appendChild(b);});
+    row.appendChild(bb);rows.appendChild(row);
+  });
+  $("qStar").textContent=S.star[id]?"★ ブックマーク中":"☆ ブックマーク";
+  var acts=$("qActs"),fb=$("fbBox");acts.innerHTML="";fb.innerHTML="";
+  var filled=R.ans[id].every(function(v){return v>0});
+  if(R.mode==="exam"){
+    addBtn(acts,"‹","btn ghost",R.i===0,function(){R.i--;renderQ()});
+    if(R.i<R.ids.length-1)addBtn(acts,filled?"次へ ›":"とばして次へ ›","btn",false,function(){R.i++;renderQ()});
+    addBtn(acts,"採点する","btn red",false,finishExam);
+  }else if(!graded){
+    addBtn(acts,"答え合わせ","btn",!filled,grade);
+  }else{
+    var ok=R.res[id];
+    fb.innerHTML='<div class="fb '+(ok?"ok":"ng")+'"><span class="big">'+(ok?"○":"×")+'</span>'+(ok?"正解！":"正解は "+ansText(q))+
+      (R.lastGain?'<span class="gain">+'+R.lastGain+" XP</span>":"")+'</div>'+
+      '<div class="links">'+(hasKai(q)?'<button class="kaib" id="qKai">📖 解説を見る</button>':(q.ex?'<a href="'+esc(q.ex)+'" target="_blank" rel="noopener">解説を読む（外部サイト）↗</a>':""))+'<button class="rep" id="qRep">'+((S.rep&&S.rep[id])?"🚩 報告済み":"🚩 間違いを報告")+'</button></div>'+chishiHtml(q);
+    $("qRep").onclick=function(){openFb(q)};
+    if($("qKai"))$("qKai").onclick=openKai;
+    if(R.mode==="review"){var sv=R.back;addBtn(acts,"‹ 結果にもどる","btn",false,function(){history.back();});}
+    else addBtn(acts,R.i<R.ids.length-1?"次の問題 ›":"結果を見る","btn",false,next);
+  }
+  setTimeout(qLayout,0);
+}
+function addBtn(p,t,c,dis,fn){var b=document.createElement("button");b.className=c;b.textContent=t;b.disabled=!!dis;b.onclick=fn;p.appendChild(b);}
+function record(q,ok){var h=S.h[q.id]||{a:0,c:0,last:false};h.a++;if(ok)h.c++;h.last=ok;S.h[q.id]=h;}
+/* 正解判定。marks の3つ目が "u" のものどうしは順不同 */
+function isRight(q,a){
+  var uc=[],ua=[];
+  var fixed=q.m.every(function(m,k){if(m[2]==="u"){uc.push(m[1]);ua.push(a[k]);return true;}return a[k]===m[1]});
+  if(!fixed)return false;
+  uc.sort();ua.sort();return uc.join(",")===ua.join(",");
+}
+/* 答え合わせ後に各欄に表示する正解（順不同の欄は、自分の答えに合わせて並べる） */
+function expected(q,a){
+  var e=q.m.map(function(m){return m[1]}),rest=[],free=[];
+  q.m.forEach(function(m,k){if(m[2]==="u")rest.push(m[1])});
+  q.m.forEach(function(m,k){if(m[2]!=="u")return;var i=rest.indexOf(a&&a[k]);if(i>=0){e[k]=rest[i];rest.splice(i,1);}else free.push(k);});
+  free.forEach(function(k){e[k]=rest.shift()});
+  return e;
+}
+function ansText(q){var u=q.m.some(function(m){return m[2]==="u"});return q.m.map(function(m){return circ(m[1])}).join("・")+(u?"（順不同）":"");}
+function grade(){
+  var q=cur(),id=q.id,ok=isRight(q,R.ans[id]);
+  R.res[id]=ok;record(q,ok);
+  R.qfrozen=(Date.now()-R.qt0)/1000;R.solveT=(R.solveT||0)+R.qfrozen;   // 答え合わせでタイマーを止める
+  if(ok){R.combo++;R.maxCombo=Math.max(R.maxCombo,R.combo);var g=10+Math.min(R.combo-1,10)*2;R.lastGain=g;R.xp+=g;rollWeek();S.xp+=g;}
+  else{R.combo=0;R.lastGain=0;}
+  if(R.combo>S.best)S.best=R.combo;
+  save();pop(ok);updCombo();renderSheet();tick();syncSoon();
+}
+function updCombo(){var c=$("qCombo");c.textContent=R&&R.combo>=2?"🔥 "+R.combo+"コンボ":"";c.classList.toggle("hot",!!R&&R.combo>=5);}
+function next(){if(R.i<R.ids.length-1){R.i++;renderQ();}else finish();}
+function finishExam(){
+  var tEnd=Date.now();   // 「採点する」を押した時刻で時間を止める（確認ダイアログの間は数えない）
+  var un=R.ids.filter(function(id){return !R.ans[id].every(function(v){return v>0})}).length;
+  if(!window.confirm(un?"未解答が "+un+" 問あります。採点しますか？":"採点しますか？"))return;
+  R.tEnd=tEnd;stopTimer();
+  R.ids.forEach(function(id){var q=BYID[id],ok=isRight(q,R.ans[id]);R.res[id]=ok;record(q,ok);if(ok){R.xp+=10;rollWeek();S.xp+=10;}});
+  var s=R.ids.filter(function(id){return R.res[id]}).length;
+  S.exams.push({y:R.pack,s:s,n:R.ids.length,t:Math.round((R.tEnd-R.t0)/1000),d:Date.now()});
+  save();finish();syncSoon(true);
+}
+function finish(){
+  stopTimer();
+  var n=R.ids.length,s=R.ids.filter(function(id){return R.res[id]}).length,rate=s/n;
+  $("resMode").textContent=R.label;
+  $("resScore").innerHTML=s+"<small>/"+n+"</small>";
+  $("resSub").textContent="正答率 "+Math.round(rate*100)+"%　・　+"+R.xp+" XP"+(R.mode!=="exam"?"　・　最大 "+R.maxCombo+" コンボ":"")+"　・　解答時間 "+fmt(R.mode==="exam"?((R.tEnd||Date.now())-R.t0)/1000:(R.solveT||0));
+  $("resHanko").textContent=rate>=0.9?"秀":rate>=0.75?"優":rate>=0.6?"良":rate>=0.4?"可":"再挑戦";
+  var el=$("resList");el.innerHTML="";
+  R.ids.forEach(function(id){
+    var q=BYID[id],ok=R.res[id],a=R.ans[id];
+    var b=document.createElement("button");b.className="ritem";
+    b.innerHTML='<span class="mk '+(ok?"o":"x")+'">'+(ok?"○":"×")+'</span><span class="nm">'+esc(qname(q))+'<br><span class="an">'+esc(ql(q))+'</span></span><span class="an">あなた '+a.map(function(v){return v?circ(v):"－"}).join("")+"<br>正解 "+q.m.map(function(m){return circ(m[1])}).join("")+(q.m.some(function(m){return m[2]==="u"})?"（順不同）":"")+"</span>";
+    b.onclick=function(){review(id)};el.appendChild(b);
+  });
+  var wrong=R.ids.filter(function(id){return !R.res[id]});
+  $("resRetry").disabled=!wrong.length;
+  $("resRetry").onclick=function(){start(wrong,"practice","間違い直し")};
+  show("result","replace");
+}
+function review(id){
+  var saved=R;
+  R={ids:[id],mode:"review",label:"見直し",i:0,ans:{},res:{},combo:0,maxCombo:0,xp:0,t0:Date.now(),qt0:Date.now(),zoom:ZOOM(),back:saved,lastGain:0};
+  R.ans[id]=saved.ans[id].slice();R.res[id]=saved.res[id];
+  $("qModeT").textContent="見直し";$("qDots").classList.add("hidden");$("qCombo").textContent="";
+  show("quiz");renderQ();
+}
+$("qQuit").onclick=function(){
+  if(R&&R.back){history.back();return;}
+  if(R&&!window.confirm("中断してホームにもどりますか？（解いた分の記録は残ります）"))return;
+  stopTimer();show("home");syncSoon(true);
+};
+$("qStar").onclick=function(){var id=cur().id;if(S.star[id])delete S.star[id];else S.star[id]=1;save();renderSheet();};
+
+/* zoom */
+Array.prototype.forEach.call(document.querySelectorAll(".zoom button[data-z]"),function(b){b.onclick=function(){R.zoom=parseFloat(b.getAttribute("data-z"));S.zoom=R.zoom;save();applyZoom();}});
+function applyZoom(){
+  $("qBox").style.width=(R.zoom*100)+"%";mmLayout();
+  Array.prototype.forEach.call(document.querySelectorAll(".zoom button[data-z]"),function(b){b.classList.toggle("on",Math.abs(parseFloat(b.getAttribute("data-z"))-R.zoom)<0.01)});
+}
+
+/* timer */
+function startTimer(){stopTimer();timerId=setInterval(tick,1000);}
+function stopTimer(){if(timerId){clearInterval(timerId);timerId=null;}}
+function tick(){
+  var el=$("qTimer");if(!el||!R)return;
+  if(R.mode==="exam"){var left=R.limit-(Date.now()-R.t0)/1000;el.textContent="残り "+(left<0?"-":"")+fmt(Math.abs(left));el.classList.toggle("over",left<300);}
+  else if(R.mode==="practice"){var fz=R.qfrozen!=null,t=fz?R.qfrozen:(Date.now()-R.qt0)/1000;el.textContent=(fz?"⏹ ":"⏱ ")+fmt(t);el.classList.toggle("over",!fz&&t>120);}
+  else el.textContent="";
+}
+
+/* pop / toast */
+var popT;
+function pop(ok){var p=$("pop");p.removeAttribute("style");p.textContent=ok?"○":"×";p.className="pop "+(ok?"o":"x")+" show";clearTimeout(popT);popT=setTimeout(function(){p.className="pop"},650);}
+var toastT;
+function toast(m){var t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove("show")},1800);}
+
+
+/* ---------- お知らせ ---------- */
+var NKEY="kyoute-kagaku-dojo-notice-v1";
+var NT={list:[],t:0,st:""},NNEW={};
+try{var nc=JSON.parse(localStorage.getItem(NKEY));if(nc&&nc.list){NT.list=nc.list;NT.t=nc.t||0;}}catch(e){}
+function csvParse(t){
+  var rows=[],row=[],f="",q=false,i,c;
+  for(i=0;i<t.length;i++){
+    c=t.charAt(i);
+    if(q){if(c==='"'){if(t.charAt(i+1)==='"'){f+='"';i++;}else q=false;}else f+=c;}
+    else if(c==='"')q=true;
+    else if(c===","){row.push(f);f="";}
+    else if(c==="\n"||c==="\r"){if(c==="\r"&&t.charAt(i+1)==="\n")i++;row.push(f);f="";rows.push(row);row=[];}
+    else f+=c;
+  }
+  if(f!==""||row.length){row.push(f);rows.push(row);}
+  return rows;
+}
+var NK={date:["日付","date","日"],title:["タイトル","title","件名"],body:["本文","body","内容"],important:["重要","important","pin"],link:["リンク","link","url"],show:["公開","show","表示"],id:["id","ID"]};
+function npick(o,k){for(var i=0;i<NK[k].length;i++){var v=o[NK[k][i]];if(v!=null&&v!=="")return String(v);}return "";}
+function dkey(d){var m=String(d).match(/\d+/g)||[];return m.map(function(x){return ("000"+x).slice(-4)}).join("-");}
+function normNotices(arr){
+  var out=[];
+  arr.forEach(function(o){
+    if(!o||typeof o!=="object")return;
+    if(/^(0|false|×|x|no|非表示)$/i.test(npick(o,"show").trim()))return;
+    var n={date:npick(o,"date").trim(),title:npick(o,"title").trim(),body:npick(o,"body"),imp:/^(1|true|○|〇|yes|重要)$/i.test(npick(o,"important").trim()),link:npick(o,"link").trim()};
+    if(!n.title&&!n.body)return;
+    n.id=npick(o,"id").trim()||(n.date+"|"+n.title);
+    if(!/^https?:\/\//.test(n.link))n.link="";
+    out.push(n);
+  });
+  out.sort(function(a,b){if(a.imp!==b.imp)return a.imp?-1:1;var x=dkey(a.date),y=dkey(b.date);return x<y?1:x>y?-1:0;});
+  return out;
+}
+function parseNotices(t){
+  var s=t.replace(/^﻿/,"").trim();
+  if(!s)return [];
+  if(s.charAt(0)==="["||s.charAt(0)==="{"){var j=JSON.parse(s);if(!Array.isArray(j))j=j.notices||j.items||[];return normNotices(j);}
+  var r=csvParse(s);if(r.length<2)return [];
+  var hd=r[0].map(function(x){return x.trim()}),arr=[];
+  for(var i=1;i<r.length;i++){var o={};hd.forEach(function(h,k){o[h]=r[i][k]});arr.push(o);}
+  return normNotices(arr);
+}
+function loadNotices(done){
+  var u=(window.NOTICES&&window.NOTICES.url)||"notices.json";
+  var ext=/^https?:\/\//.test(u)&&u.indexOf(location.origin)!==0;
+  if(ext)u+=(u.indexOf("?")<0?"?":"&")+"_="+Date.now();   // 外部（スプレッドシート）は古い内容が残らないように
+  fetch(u,{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error(r.status);return r.text()}).then(function(t){
+    NT.list=parseNotices(t);NT.t=Date.now();NT.st="ok";
+    try{localStorage.setItem(NKEY,JSON.stringify({list:NT.list,t:NT.t}))}catch(e){}
+  }).catch(function(){NT.st=NT.list.length?"offline":"none";}).then(function(){updBadge();if(done)done();});
+}
+function isRead(n){return !!(S.nread&&S.nread[n.id]);}
+function updBadge(){var n=NT.list.filter(function(x){return !isRead(x)}).length,b=$("nBadge");b.textContent=n>9?"9+":String(n);b.classList.toggle("hidden",!n);}
+function dt(t){var d=new Date(t);return (d.getMonth()+1)+"/"+d.getDate()+" "+pad(d.getHours())+":"+pad(d.getMinutes());}
+function renderNotice(){
+  NT.list.forEach(function(n){if(!isRead(n))NNEW[n.id]=1;});
+  $("nList").innerHTML=NT.list.length?NT.list.map(function(n){
+    return '<div class="nitem'+(NNEW[n.id]?" new":"")+'"><div class="nh">'+(NNEW[n.id]?'<span class="ntag">NEW</span>':"")+(n.imp?'<span class="ntag imp">📌 重要</span>':"")+esc(n.date)+'</div><div class="nt">'+esc(n.title)+"</div>"+
+      (n.body?'<div class="nb">'+esc(n.body).replace(/\n/g,"<br>")+"</div>":"")+(n.link?'<a class="nlink" href="'+esc(n.link)+'" target="_blank" rel="noopener">開く ↗</a>':"")+"</div>";
+  }).join(""):'<div class="note" style="text-align:center;padding:36px 0">お知らせはまだありません。</div>';
+  $("nSt").textContent=NT.st==="offline"?"オフライン：前回取得した内容を表示しています":NT.t?"最終更新 "+dt(NT.t):"";
+  S.nread=S.nread||{};NT.list.forEach(function(n){S.nread[n.id]=1});save();updBadge();
+}
+function openNotice(){
+  NNEW={};renderNotice();show("notice");
+  $("nSt").textContent="更新を確認中 …";
+  loadNotices(function(){if(VIEW==="notice")renderNotice();});
+}
+$("bNotice").onclick=openNotice;
+loadNotices();
+
+/* ---------- 使い方・設定（スコア／問題パック／引き継ぎ） ---------- */
+var OV={open:false};
+function openInfo(sec){
+  renderInfo();show("info");
+  if(sec)setTimeout(function(){var e=$("i-"+sec);if(e)window.scrollTo(0,e.getBoundingClientRect().top+window.pageYOffset-8)},30);
+}
+$("bInfo").onclick=function(){openInfo()};
+function openAcct(){renderData();show("acct");lbProbe();}
+$("bAcct").onclick=openAcct;
+$("resHow").onclick=function(){openInfo("score")};
+Array.prototype.forEach.call(document.querySelectorAll("[data-i]"),function(b){b.onclick=function(){var e=$("i-"+b.getAttribute("data-i"));window.scrollTo(0,e.getBoundingClientRect().top+window.pageYOffset-8)}});
+function renderInfo(){
+  var rk=RANKS.map(function(r){return "<tr><td>"+r[0]+" XP〜</td><td>"+esc(r[1])+"</td></tr>"}).join("");
+  $("iScore").innerHTML='<dl class="dl">'+
+   "<dt>○と×</dt><dd>1問ごとに、その問題の解答欄（解答番号）がすべて合っていれば○です。1つでも違えば×で、部分点はありません。「順不同」と書かれた解答欄どうしは、どちらの順に答えても○です。</dd>"+
+   "<dt>問題のタイプ（⚡知識／💭考察／🧮計算）</dt><dd>⚡知識：正誤判定・性質・反応など、知っていればぱっと見で解ける問題。💭考察：計算はいらないが、異性体を数える・実験や分離の流れを追う・図を読むなど少し考える問題。🧮計算：数値を出す計算がいる問題（a・bなど一部だけでも計算があれば計算）。「ぱっと見道場」は⚡知識（選べば💭考察も）だけを出題します。</dd>"+
+   "<dt>点数（結果画面の「7/10」など）</dt><dd>正解した問数 ÷ 出題した問数です。10問中7問正解なら 7/10、正答率70%。本番の配点（問ごとに点数が違う）や100点満点への換算はしていないので、本番の得点とは一致しません。</dd>"+
+   "<dt>正答率（ホーム・成績）</dt><dd>これまでの「正解した回数 ÷ 解答した回数」です。同じ問題を何度解いても、そのたびに数えます。</dd>"+
+   "<dt>解いた問題・要復習</dt><dd>解いた問題は、答え合わせまで終えた問題の数（全問題数のうち）。要復習は、直近の挑戦で×だった問題の数で、次に○にすると減ります。</dd>"+
+   "<dt>XP（経験値）</dt><dd>1問ずつ答え合わせするモードでは、正解で10XP。連続で正解（コンボ）すると増え、2コンボ目は12XP、3コンボ目は14XP…と2ずつ上がり、11コンボ以上は1問30XPです。×でコンボは0にもどります。本番演習は、正解1問につき10XP（コンボなし）。同じ問題でも毎回加算されます。</dd>"+
+   "<dt>ランク</dt><dd>XPの合計で上がります。<table class=\"rk\">"+rk+"</table></dd>"+
+   "<dt>結果画面の印</dt><dd>正答率90%以上「秀」／75%以上「優」／60%以上「良」／40%以上「可」／それ未満「再挑戦」。</dd>"+
+   "<dt>タイマー</dt><dd>ランダム道場など：1問ごとの経過時間（2分を超えると赤）。答え合わせをすると止まります。<br>本番演習：制限時間（通常60分）の残り時間。残り5分を切ると赤。「採点する」を押すと止まります。時間切れになっても自動では終わりません。</dd>"+
+   "<dt>最大コンボ</dt><dd>これまでで一番長く続いた連続正解の数です（1問ずつのモードのみ）。</dd></dl>";
+  $("iPacks").innerHTML=PACKS.map(function(p){
+    return '<div class="pkc"><b>'+esc(p.name+" "+p.label)+'</b><div class="pm">'+esc((p.exam||"")+" ・ "+p.count+"問 ・ 制限時間 "+(p.minutes||60)+"分")+(p.note?"<br>"+esc(p.note):"")+'</div><button data-pk="'+esc(p.id)+'">詳細を表示</button></div>';
+  }).join("")+'<div class="note">各年度の本試験から、無機・有機・高分子の大問だけを収録しています（理論分野の大問は未収録）。正解は大学入試センターの公表値をもとに入力しています。違いに気づいたら、問題画面の「🚩 間違いを報告」で教えてください。</div>'+
+  (LOAD_ERRORS.length?"<div class=\"note\" style=\"color:#c0392b;margin-top:8px\"><b>⚠ 読み込みの問題</b><br>"+LOAD_ERRORS.map(esc).join("<br>")+"</div>":"");
+  Array.prototype.forEach.call(document.querySelectorAll("[data-pk]"),function(b){b.onclick=function(){openPk(b.getAttribute("data-pk"))}});
+}
+function openPk(id){
+  var p=PK[id];if(!p)return;
+  var dm=p.daimon||[],qs=p.questions||[],h="";
+  h+='<table class="dt"><tbody>'+
+    "<tr><th>パックID</th><td>"+esc(p.id)+"</td></tr><tr><th>科目</th><td>"+esc(p.label||"")+"</td></tr><tr><th>試験</th><td>"+esc(p.exam||"")+"</td></tr>"+
+    "<tr><th>制限時間</th><td>"+(p.minutes||60)+"分</td></tr><tr><th>問題数</th><td>"+p.count+"問（設定上 "+qs.length+"問）</td></tr>"+
+    (p.note?"<tr><th>出典・メモ</th><td>"+esc(p.note)+"</td></tr>":"")+"</tbody></table>";
+  h+="<h3>大問の一覧</h3><table class=\"dt\"><thead><tr><th>大問</th><th>タイトル</th><th>分野</th><th>問数</th></tr></thead><tbody>"+
+    dm.map(function(d,i){var n=qs.filter(function(x){return x.d===i+1}).length;
+      return "<tr><td class=\"c\">第"+(i+1)+"問</td><td>"+esc(d.title||"")+(d.explain?'<br><a href="'+esc(d.explain)+'" target="_blank" rel="noopener">外部の解説 ↗</a>':"")+chishiPk(p.id,i+1)+"</td><td>"+esc(d.cat||"")+"</td><td class=\"c\">"+n+"</td></tr>"}).join("")+"</tbody></table>";
+  h+="<h3>正解の一覧</h3><div class=\"note\" style=\"margin-bottom:8px\">解答番号 → 正解の選択肢。複数の解答番号がある問題は、すべて合って○です。</div><table class=\"dt\"><thead><tr><th>通し</th><th>問</th><th>解答番号 → 正解</th></tr></thead><tbody>";
+  var last=0;
+  qs.forEach(function(x){
+    if(x.d!==last){last=x.d;h+="<tr class=\"dh\"><td colspan=\"3\">第"+x.d+"問　"+esc((dm[x.d-1]||{}).title||"")+"</td></tr>";}
+    h+="<tr><td class=\"c\">"+x.no+"</td><td class=\"c\">問"+x.q+"</td><td>"+(x.marks||[]).map(function(m){return m[0]+" → <b>"+circ(m[1]===0?10:m[1])+"</b>"}).join("　")+((x.marks||[]).some(function(m){return m[2]==="u"})?"（順不同）":"")+' <span class="lvb lv'+(x.lv||0)+'">'+LV[x.lv||0].ic+" "+LV[x.lv||0].t+"</span></td></tr>";
+  });
+  h+="</tbody></table>";
+  $("pkT").textContent=p.name+" "+p.label;$("pkBody").innerHTML=h;
+  $("pkOv").classList.remove("hidden");$("pkOv").scrollTop=0;document.body.style.overflow="hidden";
+  OV.open=true;try{history.pushState({v:VIEW,ov:1},"")}catch(e){}
+}
+function closeOv(){OV.open=false;$("pkOv").classList.add("hidden");document.body.style.overflow="";}
+$("pkX").onclick=function(){if(OV.open)history.back();};
+
+/* ---------- データの引き継ぎ（コード／ファイル／クラウド） ---------- */
+var AKEY="kyoute-kagaku-dojo-acct-v1";
+var ACCT=(function(){try{return JSON.parse(localStorage.getItem(AKEY))}catch(e){return null}})();
+function acctSave(){try{if(ACCT)localStorage.setItem(AKEY,JSON.stringify(ACCT));else localStorage.removeItem(AKEY)}catch(e){}}
+function syncUrl(){return (window.SYNC&&window.SYNC.url)||"";}
+function payload(){return {app:"kyoute-kagaku-dojo",v:1,t:Date.now(),s:S};}
+function sumOf(p){var s=p.s||{},h=s.h||{};return{xp:s.xp||0,n:Object.keys(h).filter(function(k){return BYID[k]}).length,t:p.t||0};}
+function sumHtml(a){return "XP "+a.xp+"<br>解いた問題 "+a.n+"問";}
+function enc(p){return "KCD1."+btoa(unescape(encodeURIComponent(JSON.stringify(p))));}
+function dec(t){
+  t=String(t||"").trim();
+  var j;
+  if(t.indexOf("KCD1.")===0){j=JSON.parse(decodeURIComponent(escape(atob(t.slice(5).replace(/\s+/g,"")))));}
+  else j=JSON.parse(t);
+  if(!j||j.app!=="kyoute-kagaku-dojo"||!j.s||typeof j.s!=="object")throw new Error("bad");
+  return j;
+}
+function mergeIn(p){
+  var r=p.s||{},L=S;rollWeek();
+  Object.keys(r.h||{}).forEach(function(k){var a=r.h[k],b=L.h[k];if(!b||(a.a||0)>(b.a||0))L.h[k]=a;});
+  if(r.wk&&L.wk&&r.wk.k===L.wk.k)L.wk.b=Math.min(L.wk.b,r.wk.b);
+  L.xp=Math.max(L.xp||0,r.xp||0);L.best=Math.max(L.best||0,r.best||0);
+  Object.keys(r.star||{}).forEach(function(k){L.star[k]=1});
+  var seen={};L.exams.forEach(function(e){seen[e.d+"|"+e.y]=1});
+  (r.exams||[]).forEach(function(e){if(!seen[e.d+"|"+e.y])L.exams.push(e)});
+  L.exams.sort(function(a,b){return a.d-b.d});
+  L.nread=L.nread||{};Object.keys(r.nread||{}).forEach(function(k){L.nread[k]=1});
+  if(r.tips){L.tips=L.tips||{};Object.keys(r.tips).forEach(function(k){var v=+r.tips[k]||0;if(v>(+L.tips[k]||0))L.tips[k]=v});}
+  save();
+}
+function replaceWith(p){
+  try{localStorage.setItem(KEY,JSON.stringify(p.s||{}))}catch(e){}
+  S=load();
+}
+var XP_=null,XFROM="";
+function markSynced(){if(ACCT){ACCT.last=Date.now();acctSave();}}
+function askApply(p,from){
+  XP_=p;XFROM=from;
+  $("xTitle").textContent=from+"から読み込み";
+  var a=sumOf({s:S}),b=sumOf(p);
+  $("xBody").innerHTML='<div class="cmp"><div><small>この端末</small>'+sumHtml(a)+'</div><div><small>読み込むデータ'+(b.t?"（"+dt(b.t)+"）":"")+"</small>"+sumHtml(b)+"</div></div>";
+  $("xModal").classList.remove("hidden");
+}
+function closeX(){$("xModal").classList.add("hidden");XP_=null;}
+$("xNo").onclick=closeX;
+$("xMerge").onclick=function(){if(!XP_)return;mergeIn(XP_);if(XFROM==="クラウド")markSynced();closeX();renderHome();updBadge();renderData();toast("合わせて読み込みました");};
+$("xRep").onclick=function(){if(!XP_)return;if(!window.confirm("この端末の記録を、読み込むデータで置き換えます。よろしいですか？"))return;replaceWith(XP_);if(XFROM==="クラウド")markSynced();closeX();renderHome();updBadge();renderData();toast("読み込みました");};
+
+var ERRS={server:"サーバー側でエラーが出ました。少し時間をおいてからもう一度どうぞ",exists:"そのIDはすでに使われています。別のIDにしてください",nouser:"そのIDは見つかりません。「新規作成」を押してください",auth:"IDか合言葉が違います",full:"登録できる人数の上限です",big:"データが大きすぎて保存できません",bad:"IDは1〜32文字、合言葉は4文字以上で入力してください"};
+function sha256hex(str){
+  if(!(window.crypto&&crypto.subtle&&window.TextEncoder))return Promise.reject(new Error("crypto"));
+  return crypto.subtle.digest("SHA-256",new TextEncoder().encode(str)).then(function(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return (x<16?"0":"")+x.toString(16)}).join("")});
+}
+function api(msg){
+  return fetch(syncUrl(),{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(msg)}).then(function(r){return r.json()});
+}
+function cst(t){var e=$("cStat");if(e)e.textContent=t||"";}
+function cbusy(b){Array.prototype.forEach.call(document.querySelectorAll("#iCloud button"),function(x){x.disabled=!!b});}
+function cfail(e){cbusy(false);cst(e&&e.message==="crypto"?"この環境ではログインを使えません（https のページで開いてください）":"通信できませんでした。電波のよいところでもう一度どうぞ");}
+function cres(r,okfn){cbusy(false);if(r&&r.ok){okfn(r);}else cst(ERRS[r&&r.err]||"うまくいきませんでした");}
+function cred(){
+  var id=($("cId").value||"").trim(),pw=$("cPw").value||"";
+  if(!id||id.length>32||pw.length<4){cst(ERRS.bad);return null;}
+  return {id:id,pw:pw};
+}
+
+/* ---------- 自動アップロード／ホームの同期ボタン ---------- */
+/* ---------- みんなのランキング（累計XP／今週のXP） ---------- */
+function weekKey(){var t=new Date(Date.now()+9*36e5);var u=(t.getUTCDay()+6)%7;t=new Date(t.getTime()-u*864e5);return t.getUTCFullYear()+"-"+pad(t.getUTCMonth()+1)+"-"+pad(t.getUTCDate());}
+function rollWeek(){var k=weekKey();if(!S.wk||S.wk.k!==k){S.wk={k:k,b:S.xp||0};save();}}
+function wxp(){rollWeek();return Math.max(0,(S.xp||0)-S.wk.b);}
+function ext(a,b){for(var k in b)a[k]=b[k];return a;}
+// 保存のときに一緒に送る（ACCT.lb: true=参加 / false=やめる（1回送ったら null）/ null=触っていない）
+function lbFields(){if(!ACCT||ACCT.lb==null)return {};return ACCT.lb?{rp:1,rx:S.xp||0,rw:wxp(),rk:weekKey()}:{rp:0};}
+var LB={tab:"w",list:null,t:0,wk:"",busy:false,err:""};
+// 先に一覧を読んで参加状態をそろえ（別の端末でやめていたら、この端末から勝手に再参加しない）、そのあとクラウドと合わせて自分のXPを送る
+function lbRefresh(force){
+  lbLoad(force,function(){if(ACCT&&syncUrl())syncUp(false,function(){lbRender()});});
+}
+function openLb(){
+  $("lbModal").classList.remove("hidden");lbRender();
+  lbRefresh(false);
+}
+function lbLoad(force,done){
+  if(!ACCT){if(done)done();return;}
+  if(!force&&LB.list&&Date.now()-LB.t<60000){if(done)done();return;}
+  LB.busy=true;LB.err="";lbRender();
+  api({a:"rank",id:ACCT.id,h:ACCT.h}).then(function(r){
+    LB.busy=false;
+    if(!r.ok)LB.err=r.err==="bad"?"Apps Script がランキングにまだ対応していません（tools/sync/Code.gs を貼りかえて、新バージョンでデプロイしてください）":(ERRS[r.err]||"うまくいきませんでした");
+    else{LB.list=r.list||[];LB.wk=r.wk||"";LB.t=Date.now();lbReconcile();}
+    lbRender();if(done)done();
+  }).catch(function(){LB.busy=false;LB.err="通信できませんでした";lbRender();if(done)done();});
+}
+/* 参加しているかどうかは、サーバーのランキング一覧にIDがあるかで決める（この端末のメモだけに頼らない）
+   ・別の端末で参加していた → この端末も「参加中」にして、XPを送れるようにする
+   ・この端末で参加を送れたはずなのに一覧にいない → 別の端末でやめた、とみなして「未参加」にもどす */
+function lbReconcile(){
+  if(!ACCT||!LB.list)return;
+  var inList=LB.list.some(function(x){return x.id===ACCT.id});
+  if(inList&&ACCT.lb!==true&&ACCT.lb!==false){ACCT.lb=true;ACCT.lbOk=Date.now();acctSave();renderCloud();renderSync();if(!SYNCST.busy)syncSoon(true);}
+  else if(!inList&&ACCT.lb===true&&ACCT.lbOk){ACCT.lb=null;delete ACCT.lbOk;acctSave();renderCloud();renderSync();}
+}
+// ランキングの確認だけを1回する（ログイン直後・起動時。10分に1回まで）
+var LB_PROBE=0;
+function lbProbe(){
+  if(!ACCT||!syncUrl()||ACCT.lb===true||ACCT.lb===false||Date.now()-LB_PROBE<600000)return;
+  LB_PROBE=Date.now();lbLoad(true);
+}
+function lbRender(){
+  if(!ACCT)return;
+  var on=ACCT.lb===true,w=LB.tab==="w";
+  $("lbWho").textContent="ログイン中："+ACCT.id+(on?"（参加中）":"（未参加）");
+  $("lbTabW").className=w?"btn":"btn ghost";$("lbTabT").className=w?"btn ghost":"btn";
+  $("lbJoin").style.display=on?"none":"";
+  var list=(LB.list||[]).filter(function(x){return x.id!==ACCT.id});
+  if(on)list.push({id:ACCT.id,xp:S.xp||0,w:wxp()});   // 自分の分はいつもこの端末の最新で
+  list.sort(function(a,b){var x=w?a.w:a.xp,y=w?b.w:b.xp;return (y-x)||(b.xp-a.xp)||(a.id<b.id?-1:1)});
+  var med=["🥇","🥈","🥉"],html="";
+  list.forEach(function(x,i){
+    html+='<div class="lbrow'+(x.id===ACCT.id?" me":"")+'"><span class="n">'+(med[i]||(i+1)+"位")+'</span><span class="nm">'+esc(x.id)+'</span><span class="v">'+(w?x.w:x.xp)+' XP'+(w?"<small>累計 "+x.xp+"</small>":"")+'</span></div>';
+  });
+  if(!html)html='<div class="note">'+(LB.busy?"読み込み中 …":"まだ参加している人がいません")+"</div>";
+  $("lbList").innerHTML=html;
+  var wk=LB.wk&&w?"今週は "+Number(LB.wk.slice(5,7))+"/"+Number(LB.wk.slice(8))+"（月）からの集計です。":"";
+  $("lbNote").textContent=LB.err||((LB.busy&&LB.list?"更新中 … ":"")+wk+(on?"":"参加すると、IDと累計XP・今週のXPが、参加している他の人にも見えます。"));
+  $("lbRef").disabled=LB.busy;
+}
+$("lbClose").onclick=function(){$("lbModal").classList.add("hidden");};
+$("lbTabW").onclick=function(){LB.tab="w";lbRender();};
+$("lbTabT").onclick=function(){LB.tab="t";lbRender();};
+$("lbRef").onclick=function(){lbRefresh(true);};
+function lbSet(on){
+  if(on&&!window.confirm("ランキングに参加すると、ID「"+ACCT.id+"」と累計XP・今週のXPが、参加している他の人にも見えるようになります。参加しますか？"))return;
+  ACCT.lb=on;delete ACCT.lbOk;acctSave();LB.list=null;renderCloud();renderSync();syncUp(true);
+  if(!$("lbModal").classList.contains("hidden")){lbRender();setTimeout(function(){lbLoad(true)},4000);}
+}
+$("lbJoin").onclick=function(){lbSet(true);};
+
+/* 同期の回数をおさえる（Apps Script の無料枠を使いすぎないため）
+   ・1問ごとではなく、変更があってから一定時間あとにまとめて1回だけ送る
+   ・通常は前回の同期から2分以上、ホームにもどる／試験終了のときは1分以上あける
+   ・アプリを閉じる／別のアプリに切りかえるときは、残っていれば送る */
+var SYNC_T=null,SYNC_LAST=0;
+function syncSoon(urgent){
+  if(!ACCT||!syncUrl()||SYNC_T)return;
+  var ago=Date.now()-SYNC_LAST;
+  var wait=urgent?Math.max(3000,60000-ago):Math.max(20000,120000-ago);
+  SYNC_T=setTimeout(function(){SYNC_T=null;SYNC_LAST=Date.now();syncUp();},wait);
+}
+document.addEventListener("visibilitychange",function(){
+  if(document.hidden&&SYNC_T){clearTimeout(SYNC_T);SYNC_T=null;SYNC_LAST=Date.now();syncUp();}
+});
+var SYNCST={busy:false,again:false,err:""};
+function syncUp(manual,done){
+  if(!ACCT||!syncUrl()){if(done)done();return;}
+  SYNC_LAST=Date.now();
+  SYNCST.cbs=SYNCST.cbs||[];if(done)SYNCST.cbs.push(done);
+  if(SYNCST.busy){SYNCST.again=true;return;}
+  SYNCST.busy=true;SYNCST.err="";renderSync();
+  // 先にクラウドの内容を取り込んで合わせてから保存する（別の端末の記録を上書きで消さないため）
+  api({a:"load",id:ACCT.id,h:ACCT.h}).then(function(r){
+    if(!r.ok)throw r;
+    if(r.d){try{mergeIn(JSON.parse(r.d))}catch(e){}}
+    return api(ext({a:"save",id:ACCT.id,h:ACCT.h,d:JSON.stringify(payload())},lbFields()));
+  }).then(function(r){
+    if(!r.ok)throw r;if(ACCT.lb===false){ACCT.lb=null;acctSave();}else if(ACCT.lb===true){ACCT.lbOk=Date.now();acctSave();}markSynced();if(manual)toast("クラウドに保存しました");
+  }).catch(function(e){
+    SYNCST.err=(e&&e.err&&ERRS[e.err])||"通信できませんでした";if(manual)toast("同期できませんでした");
+  }).then(function(){
+    SYNCST.busy=false;renderSync();
+    var cbs=SYNCST.cbs||[];SYNCST.cbs=[];cbs.forEach(function(f){try{f()}catch(e){}});
+    if(SYNCST.again){SYNCST.again=false;syncUp();}
+  });
+}
+function renderSync(){
+  var el=$("syncBar");if(!el)return;
+  if(!syncUrl()){el.classList.add("hidden");return;}
+  el.classList.remove("hidden");
+  if(!ACCT){el.innerHTML='<button class="linkb" id="sbIn" style="margin:0">☁ ログインして、成績をクラウドに保存する ›</button>';$("sbIn").onclick=openAcct;return;}
+  var st=SYNCST.busy?"同期中 …":SYNCST.err?'<span class="er">⚠ '+esc(SYNCST.err)+"</span>":ACCT.last?"最終同期 "+dt(ACCT.last):"まだ同期していません";
+  el.innerHTML='<div class="sbt">☁ <b>'+esc(ACCT.id)+"</b>"+(st.indexOf("<span")===0?st:"<span>"+st+"</span>")+'</div><div class="sbb"><button id="sbLb">🏆</button><button id="sbLoad">読み込み</button><button id="sbSave">上書き保存</button></div>';
+  $("sbLoad").disabled=$("sbSave").disabled=SYNCST.busy;
+  $("sbLb").onclick=openLb;
+  $("sbSave").onclick=function(){syncUp(true)};
+  $("sbLoad").onclick=function(){
+    SYNCST.busy=true;renderSync();
+    api({a:"load",id:ACCT.id,h:ACCT.h}).then(function(r){
+      SYNCST.busy=false;SYNCST.err="";
+      if(!r.ok){SYNCST.err=ERRS[r.err]||"うまくいきませんでした";renderSync();return;}
+      renderSync();
+      if(!r.d){toast("クラウドにはまだデータがありません");return;}
+      var p;try{p=JSON.parse(r.d)}catch(e){toast("クラウドのデータを読めませんでした");return;}
+      if(!p.t)p.t=Date.parse(r.updated)||0;askApply(p,"クラウド");
+    }).catch(function(){SYNCST.busy=false;SYNCST.err="通信できませんでした";renderSync();});
+  };
+}
+function renderCloud(){
+  var el=$("iCloud");
+  if(!syncUrl()){el.innerHTML='<div class="note">クラウド保存（ID＋合言葉でログイン）はまだ設定されていません。下の「引き継ぎコード」は今すぐ使えます。<br>設定のしかたは tools/sync/README.md にあります。</div>';return;}
+  if(ACCT){
+    el.innerHTML='<div class="acct">ログイン中：<b>'+esc(ACCT.id)+'</b></div><div class="row2"><button class="btn" id="cSave">☁ クラウドに保存</button><button class="btn" id="cLoad">☁ 読み込む</button></div><div class="row2" style="margin-top:8px"><button class="btn" id="cLbT" style="background:var(--green2)">'+(ACCT.lb===true?"🏆 参加中（やめる）":"🏆 ランキングに参加")+'</button><button class="btn" id="cLbV">🏆 ランキングを見る</button></div><button class="danger" id="cOut" style="margin-top:0">ログアウト</button><br><button class="danger" id="cDel" style="margin-top:6px">アカウントを削除</button><div class="note" id="cStat"></div>';
+    $("cDel").onclick=function(){
+      if(!window.confirm("アカウント「"+ACCT.id+"」を削除します。クラウドに保存した記録もすべて消え、元にもどせません。\n（この端末の記録は消えません）\n\nよろしいですか？"))return;
+      if(!window.confirm("本当に削除しますか？"))return;
+      cbusy(true);cst("削除中 …");
+      api({a:"delete",id:ACCT.id,h:ACCT.h}).then(function(r){cres(r,function(){ACCT=null;acctSave();renderCloud();$("cStat").textContent="アカウントを削除しました。";toast("アカウントを削除しました");});}).catch(cfail);
+    };
+    $("cOut").onclick=function(){ACCT=null;acctSave();renderCloud();};
+    $("cLbT").onclick=function(){lbSet(ACCT.lb!==true);};
+    $("cLbV").onclick=openLb;
+    $("cSave").onclick=function(){
+      if(!window.confirm("クラウドの内容を、この端末の記録で上書きします。よろしいですか？"))return;
+      cbusy(true);cst("保存中 …");
+      api(ext({a:"save",id:ACCT.id,h:ACCT.h,d:JSON.stringify(payload())},lbFields())).then(function(r){cres(r,function(r){if(ACCT.lb===false){ACCT.lb=null;acctSave();}else if(ACCT.lb===true){ACCT.lbOk=Date.now();acctSave();}markSynced();cst("保存しました（"+dt(Date.parse(r.updated)||Date.now())+"）");toast("クラウドに保存しました");});}).catch(cfail);
+    };
+    $("cLoad").onclick=function(){
+      cbusy(true);cst("読み込み中 …");
+      api({a:"load",id:ACCT.id,h:ACCT.h}).then(function(r){cres(r,function(r){
+        if(!r.d){cst("クラウドにはまだデータがありません");return;}
+        cst("");var p;try{p=JSON.parse(r.d)}catch(e){cst("クラウドのデータを読めませんでした");return;}
+        if(!p.t)p.t=Date.parse(r.updated)||0;askApply(p,"クラウド");
+      });}).catch(cfail);
+    };
+  }else{
+    el.innerHTML='<div class="note">IDと合言葉でログインして、別の端末に記録を引き継げます。合言葉は4文字以上。<b>パスワードの使い回しは避けてください。</b></div>'+
+      '<input class="fld" id="cId" placeholder="ID（ニックネーム）" maxlength="32" autocomplete="off" autocapitalize="off">'+
+      '<input class="fld" id="cPw" type="password" placeholder="合言葉（4文字以上）" autocomplete="off">'+
+      '<div class="row2"><button class="btn" id="cIn">ログイン</button><button class="btn" id="cNew" style="background:var(--green2)">新規作成</button></div><div class="note" id="cStat"></div>';
+    $("cIn").onclick=function(){
+      var c=cred();if(!c)return;cbusy(true);cst("確認中 …");
+      sha256hex("kcd1:"+c.id+":"+c.pw).then(function(h){return api({a:"login",id:c.id,h:h}).then(function(r){cres(r,function(r){
+        ACCT={id:c.id,h:h};acctSave();renderCloud();LB_PROBE=0;lbProbe();
+        if(r.has){$("cStat").textContent="ログインしました。「読み込む」でクラウドの記録を取り込めます。";}
+        else $("cStat").textContent="ログインしました。「クラウドに保存」で記録を預けられます。";
+      });});}).catch(cfail);
+    };
+    $("cNew").onclick=function(){
+      var c=cred();if(!c)return;cbusy(true);cst("作成中 …");
+      sha256hex("kcd1:"+c.id+":"+c.pw).then(function(h){return api({a:"register",id:c.id,h:h}).then(function(r){cres(r,function(){
+        ACCT={id:c.id,h:h};acctSave();
+        return api({a:"save",id:c.id,h:h,d:JSON.stringify(payload())}).then(function(){renderCloud();$("cStat").textContent="アカウントを作り、この端末の記録を保存しました。";toast("アカウントを作りました");});
+      });});}).catch(cfail);
+    };
+  }
+}
+function renderData(){
+  $("iData").innerHTML='<div id="iCloud"></div><div class="h3">引き継ぎコード（アカウント不要）</div>'+
+    '<div class="note">機種変更や、ほかの端末に記録を移せます。成績・XP・ブックマークが入ります。</div>'+
+    '<div class="row2"><button class="btn" id="xMake">コードを作る</button></div>'+
+    '<div id="xOut" class="hidden"><textarea class="fld" id="xCode" rows="4" readonly></textarea><div class="row2"><button class="btn" id="xCopy">コピー</button><button class="btn" id="xFile">ファイルで保存</button></div></div>'+
+    '<div class="h3">読み込む</div>'+
+    '<textarea class="fld" id="xIn" rows="3" placeholder="引き継ぎコードをここに貼り付け"></textarea>'+
+    '<div class="row2"><button class="btn" id="xRead">読み込む</button><label class="btn" style="background:var(--green2)">ファイルを選ぶ<input type="file" id="xPick" accept=".json,.txt,application/json,text/plain" hidden></label></div>'+
+    '<div class="note" id="xSt"></div>';
+  renderCloud();
+  $("xMake").onclick=function(){$("xCode").value=enc(payload());$("xOut").classList.remove("hidden");$("xSt").textContent="";};
+  $("xCopy").onclick=function(){
+    var t=$("xCode");t.focus();t.select();t.setSelectionRange(0,t.value.length);
+    var ok=false;try{ok=document.execCommand("copy")}catch(e){}
+    if(!ok&&navigator.clipboard)navigator.clipboard.writeText(t.value).then(function(){toast("コピーしました")});else toast(ok?"コピーしました":"長押しでコピーしてください");
+  };
+  $("xFile").onclick=function(){
+    var d=new Date(),n="kyoute-kagaku-dojo-backup-"+d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+".json";
+    var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(payload())],{type:"application/json"}));a.download=n;
+    document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500);
+  };
+  function tryRead(t){var p;try{p=dec(t)}catch(e){$("xSt").textContent="読み込めませんでした。コードが途中で切れていないか確認してください。";return;}$("xSt").textContent="";askApply(p,"引き継ぎデータ");}
+  $("xRead").onclick=function(){tryRead($("xIn").value)};
+  $("xPick").onchange=function(){var f=this.files&&this.files[0];if(!f)return;var fr=new FileReader();fr.onload=function(){tryRead(fr.result)};fr.readAsText(f);this.value="";};
+}
+
+/* ---------- stats ---------- */
+function agg(filter){var a=0,c=0,n=0,tot=0;QDATA.forEach(function(q){if(!filter(q))return;tot++;var h=S.h[q.id];if(h){n++;a+=h.a;c+=h.c;}});return{a:a,c:c,n:n,tot:tot};}
+function srow(name,g){var p=g.a?Math.round(g.c/g.a*100):0;return '<div class="srow"><span class="nm">'+esc(name)+'</span><span class="bb"><i style="width:'+p+'%"></i></span><span class="pc">'+(g.a?p+"%":"-")+"　"+g.n+"/"+g.tot+"問</span></div>";}
+function renderStats(){
+  $("sCat").innerHTML=CATS.map(function(c){return srow(c,agg(function(q){return q.c===c}))}).join("");
+  $("sType").innerHTML=LV.map(function(l){return srow(l.ic+" "+l.t,agg(function(q){return q.lv===l.k}))}).join("");
+  $("sYear").innerHTML=PACKS.map(function(p){return srow(p.name,agg(function(q){return q.y===p.id}))}).join("");
+  $("sExam").innerHTML=S.exams.length?S.exams.slice().reverse().slice(0,12).map(function(e){var d=new Date(e.d),p=PK[String(e.y)];return '<div class="srow"><span class="nm">'+esc(p?p.name:e.y)+'</span><span style="flex:1">'+e.s+" / "+e.n+'問</span><span class="pc">'+fmt(e.t)+"　"+(d.getMonth()+1)+"/"+d.getDate()+"</span></div>"}).join(""):'<div class="note">まだ記録がありません。</div>';
+}
+$("sReset").onclick=function(){if(window.confirm("成績・XP・ブックマークをすべて消去します。よろしいですか？")){
+  var cl=ACCT&&syncUrl()&&window.confirm("クラウドの記録も消しますか？\n（「キャンセル」だと、クラウドに残り、次の同期でもどってきます）");
+  try{localStorage.removeItem(KEY)}catch(e){}S=load();renderStats();
+  if(cl)api({a:"save",id:ACCT.id,h:ACCT.h,d:JSON.stringify(payload())}).then(function(r){toast(r&&r.ok?"クラウドの記録も消しました":"クラウドを消せませんでした")}).catch(function(){toast("クラウドを消せませんでした")});
+}};
+
+/* ---------- 間違いの報告 ---------- */
+var FB=window.FEEDBACK||{};
+function fbMethod(){return (FB.form&&FB.form.action&&FB.form.entry)?"form":FB.github?"github":FB.email?"email":"none";}
+var FBQ=null;
+function fbBody(q){
+  var checks=Array.prototype.map.call(document.querySelectorAll("#"+(q?"fbQ":"fbG")+" input:checked"),function(c){return c.value});
+  var L=[];
+  if(q){
+    var a=R&&R.ans[q.id],p=PK[q.y];
+    L.push("【問題】"+qname(q)+"（"+p.label+" "+(p.exam||"")+"）");
+    L.push("【ID】"+q.id+"（通し番号 "+q.no+"）");
+    L.push("【今の正解データ】"+q.m.map(function(m){return m[0]+"番="+circ(m[1])}).join(" / "));
+    if(a&&a.some(function(v){return v>0}))L.push("【自分の解答】"+a.map(function(v){return v?circ(v):"－"}).join(" "));
+  }else{
+    L.push("【ご意見・不具合】");
+    L.push("【端末】"+navigator.userAgent.slice(0,120));
+  }
+  L.push("【内容】"+(checks.length?checks.join("、"):"（未選択）"));
+  var t=$("fbText").value.trim();if(t)L.push("【メモ】"+t);
+  L.push("【ページ】"+location.href.split("#")[0]);
+  return L.join("\n");
+}
+function openFb(q){
+  FBQ=q||null;
+  $("fbTitle").textContent=q?"間違いを報告":"ご意見・不具合";
+  $("fbQ").classList.toggle("hidden",!q);$("fbG").classList.toggle("hidden",!!q);
+  $("fbText").placeholder=q?"気づいたこと（任意）　例：図3が途中で切れている":"どんなことでも（任意）";
+  $("fbWho").textContent=q?qname(q)+"　"+PK[q.y].label:"過去問道場へのご意見・不具合の報告";
+  Array.prototype.forEach.call(document.querySelectorAll("#fbModal input"),function(c){c.checked=false});
+  $("fbText").value="";
+  var m=fbMethod();
+  $("fbSend").textContent=m==="form"?"送る":m==="github"?"GitHubで送る":m==="email"?"メールで送る":"共有で送る";
+  $("fbHint").textContent=m==="form"?"そのまま送れます（ログイン不要）。":m==="github"?"GitHub のページが開きます（GitHub のログインが必要。内容は自動で入ります）。"
+    :m==="email"?"メールアプリが開きます。そのまま送信してください。"
+    :"送り先がまだ設定されていません。「コピー」して、LINE やメールに貼って送ってください。（設定のしかたは questions/index.js の先頭）";
+  $("fbModal").classList.remove("hidden");
+}
+function markReported(q){if(!q)return;S.rep=S.rep||{};S.rep[q.id]=1;save();renderSheet();}
+function copyText(t,done){
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,function(){fallbackCopy(t,done)});}
+  else fallbackCopy(t,done);
+}
+function fallbackCopy(t,done){var ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy");}catch(e){}document.body.removeChild(ta);done();}
+$("fbCancel").onclick=function(){$("fbModal").classList.add("hidden")};
+$("fbModal").onclick=function(e){if(e.target===$("fbModal"))$("fbModal").classList.add("hidden")};
+$("fbCopy").onclick=function(){var q=FBQ;copyText(fbBody(q),function(){$("fbModal").classList.add("hidden");markReported(q);toast("コピーしました")});};
+$("fbSend").onclick=function(){
+  var q=FBQ,body=fbBody(q),title=q?"[報告] "+qname(q):"[ご意見] 過去問道場",m=fbMethod();
+  $("fbModal").classList.add("hidden");markReported(q);
+  if(m==="form"){
+    var d=new URLSearchParams();d.append(FB.form.entry,body);
+    fetch(FB.form.action,{method:"POST",mode:"no-cors",body:d}).then(function(){toast("送りました。ありがとう！")},function(){copyText(body,function(){toast("送れなかったのでコピーしました")})});
+  }else if(m==="github"){
+    window.open("https://github.com/"+FB.github+"/issues/new?title="+encodeURIComponent(title)+"&body="+encodeURIComponent(body)+(FB.label?"&labels="+encodeURIComponent(FB.label):""),"_blank");
+  }else if(m==="email"){
+    location.href="mailto:"+FB.email+"?subject="+encodeURIComponent(title)+"&body="+encodeURIComponent(body.replace(/\\n/g,"\n"));
+  }else if(navigator.share){
+    navigator.share({title:title,text:body}).catch(function(){});
+  }else{copyText(body,function(){toast("コピーしました")});}
+};
+
+$("loading").style.display="none";
+renderHome();
+openFromLink();
+setTimeout(lbProbe,1500);
+/* ---------- オフライン対応（PWA）---------- */
+if("serviceWorker" in navigator&&/^https?:/.test(location.protocol)){
+  navigator.serviceWorker.register("sw.js").then(function(){return navigator.serviceWorker.ready}).then(function(reg){
+    // 問題パック（問題の情報）と問題画像をぜんぶ端末に保存しておく（オフライン用）。
+    // 起動直後の読み込みをじゃましないよう、少し待ってから裏で少しずつ保存する
+    var urls=(window.QUESTION_PACKS||[]).map(function(f){return "questions/"+f});
+    QDATA.forEach(function(q){if(PK[q.y].img)urls.push(qsrc(q));});
+    setTimeout(function(){if(reg.active)reg.active.postMessage({type:"cacheAll",urls:urls});},5000);
+  }).catch(function(){});
+  navigator.serviceWorker.addEventListener("message",function(e){if(e.data&&e.data.type==="cached"&&!S.offlineOk){S.offlineOk=1;save();toast("オフラインでも使えるようになりました");}});
+}
+}
+</script>
+</body>
+</html>
