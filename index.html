@@ -118,6 +118,16 @@ button{font:inherit;color:inherit;cursor:pointer;border:none;background:none}
 .peek{position:fixed;inset:0;z-index:25;background:var(--paper);overflow:auto;-webkit-overflow-scrolling:touch;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
 .peek .ph{position:sticky;top:0;z-index:2;background:var(--green);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 14px 10px}
 .peek .ph .in{max-width:720px;margin:0 auto}
+.kaitxt{max-width:760px;margin:0 auto;padding:16px 18px 8px;font-size:15px;line-height:1.85;color:var(--ink)}
+.kaitxt p{margin:0 0 10px}
+.kaitxt .kh{font-size:15px;font-weight:900;color:#fff;background:var(--green2);display:inline-block;padding:2px 12px;border-radius:999px;margin:10px 0 6px}
+.kaitxt .ka{background:#fff1c7;border-left:5px solid #e7c35a;padding:6px 12px;border-radius:6px;font-weight:800;margin:4px 0 10px}
+.kaitxt .kc{display:block;padding-left:1.6em;text-indent:-1.6em;margin:3px 0}
+.kaitxt .kc.ng{color:#a8321f}
+.kaitxt .kp{background:#e8eef7;border-radius:8px;padding:8px 12px;margin:8px 0 10px;font-size:14px}
+.kaitxt .kf{display:block;background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:6px 0 10px;font-size:14.5px;line-height:1.9}
+.kaitxt b{color:#a8321f}
+.kaiq{max-width:760px;margin:10px auto 0;padding:8px 18px;font-size:12.5px;font-weight:800;color:var(--sub);border-top:1.5px dashed var(--line)}
 .peek .pt{display:flex;align-items:center}
 .peek .pt b{font-size:15px;margin-right:auto}
 .peek .pt button{background:#fff;color:var(--green);border-radius:8px;padding:6px 12px;font-weight:800;font-size:13px}
@@ -138,21 +148,24 @@ html{touch-action:manipulation}
 .qbox.ld:before{content:"問題を読み込み中…"}
 .qbox.er:before{content:"画像を読み込めませんでした。通信を確認して開き直してください";color:var(--ng);padding:0 16px;line-height:1.6}
 img,canvas{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
-.qimg{-webkit-user-select:none;user-select:none}
+.qimg{-webkit-user-select:none;user-select:none;touch-action:pan-x pan-y}   /* ブラウザ本体のピンチ拡大（ページ全体が拡大されてずれる）を止める。1本指のスクロールはそのまま */
 /* 手書きメモ */
-.qbox{position:relative;margin:0 auto;width:92%}
+.qpad{position:relative;width:max-content;margin:0 auto;box-sizing:content-box;padding:0 var(--pmx,0px) var(--pmb,0px);border-radius:6px}
+.qpad.paper{background:#f6efe0;box-shadow:inset 0 0 0 2px #e3d5b3}   /* 余白つき（画像の外にも書ける）ときの「メモ用紙」 */
+.qbox{position:relative;margin:0;width:92%}
 .qbox img{width:100%!important}
-.qbox canvas{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;border-radius:6px}
-.qbox.drawing canvas{pointer-events:auto;touch-action:none}
-.qbox.drawing{outline:3px solid var(--ng);outline-offset:3px;border-radius:6px}
+.qpad canvas{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;border-radius:6px}
+.qpad.drawing canvas{pointer-events:auto;touch-action:none}
+.qpad.drawing{outline:3px solid var(--ng);outline-offset:3px}
 .memobar{display:flex;align-items:center;max-width:720px;margin:0 auto;padding:0 14px 8px}
 .memobar button{border:1.5px solid var(--line);background:#fff;border-radius:8px;padding:5px 10px;font-weight:800;font-size:13px;color:var(--ink);white-space:nowrap}
 .memobar .hint{font-size:11px;color:var(--sub);margin-left:8px}
-.mmfloat{position:fixed;left:0;right:0;z-index:21;background:#fff5f3;border-bottom:2px solid var(--ng);box-shadow:0 3px 10px rgba(0,0,0,.18)}
-.mmfloat .in{display:flex;align-items:center;max-width:720px;margin:0 auto;padding:6px 14px}
+/* メモ中のバー：画像に重ねない。上部バーのすぐ下に置いて、画像を押し下げる（スクロールしても上に残る） */
+.mmfloat{position:sticky;top:var(--qbar-h,52px);z-index:4;background:#fff5f3;border-bottom:2px solid var(--ng);box-shadow:0 2px 6px rgba(0,0,0,.12)}
+.mmfloat .in{display:flex;align-items:center;flex-wrap:wrap;max-width:720px;margin:0 auto;padding:5px 14px}
 .mmfloat b{font-size:12.5px;color:var(--ng);margin-right:auto;line-height:1.3}
 .mmfloat b small{display:block;font-size:10.5px;color:var(--sub);font-weight:600}
-.mmfloat button{margin-left:6px;padding:7px 10px;border-radius:8px;border:1.5px solid var(--line);background:#fff;font-weight:800;font-size:13px;color:var(--ink);white-space:nowrap}
+.mmfloat button{margin-left:6px;padding:6px 9px;border-radius:8px;border:1.5px solid var(--line);background:#fff;font-weight:800;font-size:13px;color:var(--ink);white-space:nowrap}
 .mmfloat button.end{background:var(--ng);border-color:var(--ng);color:#fff}
 .mmfloat button:disabled{opacity:.35}
 .spacer{height:var(--sheet-h,170px)}
@@ -374,8 +387,6 @@ table.dt a{color:var(--green2)}
   #qTools .navdots{padding-bottom:8px}
   #qTools .zoom{flex-wrap:wrap;padding-bottom:8px}
   #qTools .zoom .hint{display:none}
-  #qTools .zoom button[data-z]{flex:1 1 0;margin-right:5px;padding:7px 0;font-size:13px}
-  #qTools .zoom button[data-z]:nth-child(4){margin-right:0}
   #qTools .zoom .peekb{flex:1 1 100%;margin:8px 0 0;padding:10px;font-size:14px}
   #qTools .tip{right:0}
   #qTools .memobar{flex-wrap:wrap;padding-bottom:4px}
@@ -393,9 +404,12 @@ table.dt a{color:var(--green2)}
   .sheet .actions{margin-top:10px}
   .sheet .btn{padding:14px 10px;font-size:16px}
   .sheet .btn.ghost{padding:14px 16px}
-  /* メモ中のバー・トースト・○×は左側（問題画像の上）に出す */
-  .mmfloat{right:var(--side-w)}
-  .mmfloat .in{max-width:none}
+  /* メモ中のバーは右パネルの中に（画像に重ならない）。トースト・○×は左側（問題画像の上）に出す */
+  #qTools .mmfloat{position:static;box-shadow:none;border:2px solid var(--ng);border-radius:10px;margin:6px 0 4px}
+  #qTools .mmfloat .in{display:grid;grid-template-columns:1fr 1fr;gap:6px;max-width:none;padding:8px}
+  #qTools .mmfloat b{grid-column:1/-1;margin:0}
+  #qTools .mmfloat button{margin:0;padding:10px 4px;font-size:13px}
+  #qTools .mmfloat button.end{grid-column:1/-1;padding:12px}
   body.qside .pop{left:calc(50% - var(--side-w) / 2)}
   body.qside .toast{left:calc(50% - var(--side-w) / 2);bottom:calc(40px + env(safe-area-inset-bottom))}
   /* 初回ヒント：右パネルの中でも「同じ大問を見る」ボタンだけ明るく */
@@ -485,18 +499,17 @@ table.dt a{color:var(--green2)}
     <div class="prog"><div class="t"><span id="qProgT">1 / 10</span><span id="qModeT"></span></div><div class="bar"><i id="qProg"></i></div></div>
     <div class="combo" id="qCombo"></div>
   </div></div>
+  <div class="mmfloat hidden" id="mmFloat"><div class="in"><b>✏️ メモ中<small>1本指で書く／2本指で拡大・移動　画像の外の余白にも書けます</small></b><button id="mmAll">📄 全体</button><button id="mmFit">🔍 等倍</button><button id="mmUndo">↶ 戻す</button><button id="mmClear">🗑 全消し</button><button class="end" id="mmOff">おわる</button></div></div>
   <div id="qTools"><!-- iPad横向きなど横長の画面では、このまとまりごと右側の解答パネルへ移す（qLayout） -->
   <div class="meta" id="qMeta"></div>
   <div class="navdots hidden" id="qDots"></div>
   <div class="zoom">
-    <button data-z="0.8">小</button><button data-z="0.92">標準</button><button data-z="1.3">大</button><button data-z="1.8">特大</button>
-    <span class="hint">ピンチでも拡大できます</span>
+    <span class="hint">2本指でつまんで拡大・縮小できます</span>
     <button class="peekb hidden" id="qPeek">📖 同じ大問を見る</button>
     <div class="tip hidden" id="qTip">図や文章が見当たらないときはここ！<br>このボタンで、同じ大問のほかの問題（リード文や図）を見られます。<button id="qTipOk">わかった</button></div>
   </div>
   <div class="memobar"><button id="mmOn">✏️ メモを書く</button><span class="hint" id="mmNote">画像に手書きで書き込めます（次の問題へ進むと消えます）</span></div>
-  </div>  <div class="qimg" id="qImgWrap"><div class="qbox" id="qBox"><img id="qImg" alt="問題"><canvas id="qMemo"></canvas></div></div>
-  <div class="mmfloat hidden" id="mmFloat"><div class="in"><b>✏️ メモ中<small>1本指で書く／2本指で拡大・移動</small></b><button id="mmFit">🔍等倍</button><button id="mmUndo">↶ 戻す</button><button id="mmClear">🗑 全消し</button><button class="end" id="mmOff">おわる</button></div></div>
+  </div>  <div class="qimg" id="qImgWrap"><div class="qpad" id="qPad"><div class="qbox" id="qBox"><img id="qImg" alt="問題"></div><canvas id="qMemo"></canvas></div></div>
   <div class="spacer"></div>
 
   <div class="sheet" id="sheet"><div class="in">
@@ -617,6 +630,8 @@ table.dt a{color:var(--green2)}
   <div class="ph"><div class="in">
     <div class="pt"><b id="kaiT"></b><button id="kaiX">✕ 閉じる</button></div>
   </div></div>
+  <div class="kaitxt hidden" id="kaiTxt"></div>
+  <div class="kaiq hidden" id="kaiQh">▼ 問題（見直し用）</div>
   <div class="qimg"><img id="kaiImg" alt="解説"><div class="note" id="kaiMsg" style="padding:24px 16px;text-align:center"></div></div>
 </div>
 <div class="pop" id="pop"></div>
@@ -646,6 +661,8 @@ table.dt a{color:var(--green2)}
 
 <!-- 問題の目録（どの問題パックを読み込むか）。手順の説明もこのファイルの先頭にあります -->
 <script src="questions/index.js"></script>
+<!-- 解説がある問の一覧（questions/kaisetsu/index.js）。なくても動く -->
+<script src="questions/kaisetsu/index.js"></script>
 <script>
 /* =====================================================================
  * 共テ化学 無機・有機道場 ― ゲーム本体（共テ地理 過去問道場をもとに作成）
@@ -657,6 +674,8 @@ function QPACK(p){ PACKS.push(p); }
 function QIMG(id, map){ IMGS[id] = map; }
 var KAIS = {}, KAIS_LOADING = {};
 function KAI(id, map){ KAIS[id] = map; }   // questions/kaisetsu/<年>.js（解説画像）が呼ぶ
+var KAIT = {};
+function KAITXT(id, map){ KAIS[id] = map; KAIT[id] = 1; }   // テキストの解説（questions/kaisetsu/<年>.js）
 
 (function loadPacks(){
   var list = window.QUESTION_PACKS;
@@ -996,10 +1015,40 @@ function ZOOM(){return S.zoom||0.92}
 /* ---------- 手書きメモ（問題ごとに線を座標で保存。拡大率を変えてもずれない） ---------- */
 var MKEY="kyoute-kagaku-dojo-memo-v1";
 try{localStorage.removeItem(MKEY)}catch(e){}   // 以前の版で保存したメモは消す（メモは、その場かぎり）
-var MM={on:false,id:null,strokes:[],cur:null,pid:null,lw:2,scale:1,blk:false,lt:0};
+var MM={on:false,id:null,strokes:[],cur:null,pid:null,lw:2,scale:1,blk:false,lt:0,k:1,ox:0,out:false};
 var MMCOLOR="rgba(214,40,40,.9)";
+/* メモ用紙：問題画像のまわり（左右と下）に余白をつけて、画像の外にも書けるようにする。
+   余白の大きさは画像の幅に対する比率なので、拡大・縮小するときも画像といっしょに大きさが変わる（ずれない）。
+   線の座標は「画像の左上を(0,0)・画像の幅を1」とした値（×10000）で持つ。余白は 0 より小さい／1 より大きい値になる */
+var MXF=0.3,MBF=0.5;
+function wcPx(){var w=$("qImgWrap"),cs=getComputedStyle(w);return Math.max(100,w.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight));}
+function boxPx(){return parseFloat($("qBox").style.width)||wcPx()*((R&&R.zoom)||ZOOM());}
+function mmPaper(){return MM.on||MM.out;}   // 余白をつけるのは、メモ中、または余白に書いた線が残っているとき
+function setBoxW(px){
+  var pad=$("qPad"),iw=Math.round(px),on=mmPaper();
+  $("qBox").style.width=iw+"px";
+  pad.style.setProperty("--pmx",(on?Math.round(iw*MXF):0)+"px");
+  pad.style.setProperty("--pmb",(on?Math.round(iw*MBF):0)+"px");
+  pad.classList.toggle("paper",on);
+}
+function mmHasOutside(){
+  var im=$("qImg"),hu=im.clientHeight/Math.max(1,im.clientWidth)*10000;
+  return MM.strokes.some(function(s){for(var i=0;i<s.length;i+=2){if(s[i]<-20||s[i]>10020||s[i+1]<-20||s[i+1]>hu+20)return true;}return false;});
+}
+// 余白をつけ外ししても、画像は今見えている位置のまま動かさない
+function mmPaperSync(){
+  var wrap=$("qImgWrap"),im=$("qImg"),l0=im.getBoundingClientRect().left;
+  setBoxW(boxPx());
+  wrap.scrollLeft+=im.getBoundingClientRect().left-l0;
+  mmLayout();
+}
+function mmScrollTo(el,center){   // el の左端を（center なら画面の中央に）横スクロールで合わせる
+  var w=$("qImgWrap"),wr=w.getBoundingClientRect(),pl=parseFloat(getComputedStyle(w).paddingLeft),r=el.getBoundingClientRect();
+  w.scrollLeft+=r.left-(wr.left+w.clientLeft+pl+(center?Math.max(0,(wcPx()-r.width)/2):0));
+}
 function mmLoad(id){
-  MM.id=id;MM.strokes=[];MM.cur=null;MM.pid=null;
+  MM.id=id;MM.strokes=[];MM.cur=null;MM.pid=null;MM.out=false;
+  if(R)R.zw=null;   // 問題が変わったら、ピンチで変えた拡大はもとの倍率にもどる
   if(MM.reset)MM.reset();
   if(MM.on)mmSet(false);   // 問題が変わったらメモは閉じる
   var c=$("qMemo");c.getContext("2d").clearRect(0,0,c.width,c.height);
@@ -1007,22 +1056,24 @@ function mmLoad(id){
 }
 function mmSave(){}   // メモは保存しない（問題を移ると消える）
 function mmLayout(){
-  var c=$("qMemo"),im=$("qImg"),w=im.clientWidth,h=im.clientHeight;
-  if(!w||!h)return;
+  var c=$("qMemo"),pad=$("qPad"),im=$("qImg"),w=pad.clientWidth,h=pad.clientHeight,iw=im.clientWidth;
+  if(!w||!h||!iw)return;
   // 古いiPadはキャンバスが大きすぎると描けないので、画素数を約800万に抑える
   var r=Math.min(window.devicePixelRatio||1,2,Math.sqrt(8e6/(w*h)));
   c.width=Math.round(w*r);c.height=Math.round(h*r);
   MM.scale=r;
+  MM.k=c.width*iw/w;                                              // キャンバス上で、画像の幅1つぶんが何pxか
+  MM.ox=(parseFloat(pad.style.getPropertyValue("--pmx"))||0)/iw;  // 用紙の左端から画像の左端まで（画像の幅が単位）
   mmDraw();
 }
 // 線の太さは「画面上でほぼ一定」にする（拡大するほど画像に対して細く書ける）。線ごとに画像幅に対する比率で持つ
 function mmLW(){var ww=Math.max(200,$("qImgWrap").clientWidth-28);return Math.max(1.4,ww*0.92*0.005);}
 function mmPath(ctx,s){
-  var c=ctx.canvas,W=c.width/10000,H=c.height/10000;
-  ctx.lineWidth=(s.w||0.006)*c.width;
-  ctx.beginPath();ctx.moveTo(s[0]*W,s[1]*H);
-  if(s.length===2)ctx.lineTo(s[0]*W+0.01,s[1]*H);
-  for(var i=2;i<s.length;i+=2)ctx.lineTo(s[i]*W,s[i+1]*H);
+  var k=MM.k/10000,ox=MM.ox*MM.k;
+  ctx.lineWidth=(s.w||0.006)*MM.k;
+  ctx.beginPath();ctx.moveTo(s[0]*k+ox,s[1]*k);
+  if(s.length===2)ctx.lineTo(s[0]*k+ox+0.01,s[1]*k);
+  for(var i=2;i<s.length;i+=2)ctx.lineTo(s[i]*k+ox,s[i+1]*k);
   ctx.stroke();
 }
 function mmCtx(){var ctx=$("qMemo").getContext("2d");ctx.strokeStyle=MMCOLOR;ctx.lineWidth=MM.lw;ctx.lineCap="round";ctx.lineJoin="round";return ctx;}
@@ -1032,15 +1083,16 @@ function mmDraw(){
   if(MM.cur&&MM.cur.length)mmPath(ctx,MM.cur);
 }
 function mmPt(e){
-  var r=$("qMemo").getBoundingClientRect();
-  var x=Math.round(Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*10000);
-  var y=Math.round(Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))*10000);
+  var r=$("qMemo").getBoundingClientRect(),im=$("qImg").getBoundingClientRect();
+  if(!im.width)return;
+  var cx=Math.max(r.left,Math.min(r.right,e.clientX)),cy=Math.max(r.top,Math.min(r.bottom,e.clientY));
+  var x=Math.round((cx-im.left)/im.width*10000),y=Math.round((cy-im.top)/im.width*10000);
   var s=MM.cur,n=s.length;
   if(n&&Math.abs(s[n-2]-x)+Math.abs(s[n-1]-y)<12)return;  // 近すぎる点は省いて軽くする
   s.push(x,y);
-  if(n){var ctx=mmCtx(),c=ctx.canvas,W=c.width/10000,H=c.height/10000;
-    ctx.lineWidth=(s.w||0.006)*c.width;
-    ctx.beginPath();ctx.moveTo(s[n-2]*W,s[n-1]*H);ctx.lineTo(x*W,y*H);ctx.stroke();}
+  if(n){var ctx=mmCtx(),k=MM.k/10000,ox=MM.ox*MM.k;
+    ctx.lineWidth=(s.w||0.006)*MM.k;
+    ctx.beginPath();ctx.moveTo(s[n-2]*k+ox,s[n-1]*k);ctx.lineTo(x*k+ox,y*k);ctx.stroke();}
   else mmPath(mmCtx(),s);
 }
 function mmEnd(e){
@@ -1054,31 +1106,32 @@ function mmLaySoon(){if(MM.lt)return;MM.lt=setTimeout(function(){MM.lt=0;mmLayou
 /* ピンチ中はCSSのtransformだけで拡大・移動（再レイアウトなし＝なめらか）。指を離したときに本来の幅へ確定する */
 var PZ=null;
 function mmPinchStart(px,py){
-  var box=$("qBox"),r=box.getBoundingClientRect();
+  var pad=$("qPad"),r=pad.getBoundingClientRect();
   if(!r.width||!r.height){PZ=null;return;}
   PZ={fx:(px-r.left)/r.width,fy:(py-r.top)/r.height,l:r.left,t:r.top,w:r.width,
-      cur:parseFloat(box.style.width)||((R&&R.zoom)||ZOOM())*100,s:1,nx:px,ny:py};
-  box.style.transformOrigin="0 0";box.style.willChange="transform";
+      cur:boxPx(),wc:wcPx(),s:1,nx:px,ny:py,sy:window.pageYOffset,sx:$("qImgWrap").scrollLeft};
+  pad.style.transformOrigin="0 0";pad.style.willChange="transform";
 }
 function mmPinch(k,nx,ny){
   if(!PZ)return;
-  var s=PZ.s*k,lo=50/PZ.cur,hi=400/PZ.cur;
+  var s=PZ.s*k,lo=PZ.wc/(1+2*MXF)/PZ.cur,hi=4*PZ.wc/PZ.cur;   // 小さくできるのは、用紙（書ける範囲）ぜんぶが画面の幅に入るまで
   s=Math.max(lo,Math.min(hi,s));PZ.s=s;PZ.nx=nx;PZ.ny=ny;
   if(PZ.raf)return;
   PZ.raf=requestAnimationFrame(function(){
     if(!PZ)return;PZ.raf=0;
-    var box=$("qBox"),hh=PZ.hh||(PZ.hh=box.offsetHeight);
-    var tx=PZ.nx-PZ.fx*PZ.w*PZ.s-PZ.l,ty=PZ.ny-PZ.fy*hh*PZ.s-PZ.t;
-    box.style.transform="translate("+tx+"px,"+ty+"px) scale("+PZ.s+")";
+    var pad=$("qPad"),hh=PZ.hh||(PZ.hh=pad.offsetHeight);
+    var tx=PZ.nx-PZ.fx*PZ.w*PZ.s-PZ.l+(PZ.sx-$("qImgWrap").scrollLeft),ty=PZ.ny-PZ.fy*hh*PZ.s-PZ.t+(PZ.sy-window.pageYOffset);   // ピンチ中にページが動いても、つまんだ位置からずれない
+    pad.style.transform="translate("+tx+"px,"+ty+"px) scale("+PZ.s+")";
   });
 }
 function mmPinchEnd(){
   if(!PZ)return;
-  var box=$("qBox"),wrap=$("qImgWrap"),z=PZ;PZ=null;
+  var pad=$("qPad"),wrap=$("qImgWrap"),z=PZ;PZ=null;
   if(z.raf)cancelAnimationFrame(z.raf);
-  box.style.transform="";box.style.willChange="";box.style.transformOrigin="";
-  box.style.width=(z.cur*z.s)+"%";
-  var r2=box.getBoundingClientRect();
+  pad.style.transform="";pad.style.willChange="";pad.style.transformOrigin="";
+  var px=z.cur*z.s;if(R)R.zw=px/z.wc;
+  setBoxW(px);
+  var r2=pad.getBoundingClientRect();
   wrap.scrollLeft+=(r2.left+z.fx*r2.width)-z.nx;
   window.scrollBy(0,(r2.top+z.fy*r2.height)-z.ny);
   mmLayout();
@@ -1143,23 +1196,39 @@ function mmPinchEnd(){
   c.addEventListener("touchstart",function(e){if(MM.on)e.preventDefault()},{passive:false});  // 書いている間はスクロールさせない
   c.addEventListener("touchmove",function(e){if(MM.on)e.preventDefault()},{passive:false});
 })();
-$("mmFit").onclick=function(){applyZoom();$("qImgWrap").scrollLeft=0;};
-function mmPlace(){var b=document.querySelector("#quiz .qbar");$("mmFloat").style.top=((b?b.getBoundingClientRect().bottom:60)+10)+"px";}
+/* メモ中でないときも、2本指のピンチで拡大・縮小（メモ中は上の書き込み処理が受け持つ） */
+(function(){
+  var w=$("qImgWrap"),d0=0,on=false;
+  function pt(e){var a=e.touches;return {x:(a[0].clientX+a[1].clientX)/2,y:(a[0].clientY+a[1].clientY)/2,d:Math.max(10,Math.hypot(a[0].clientX-a[1].clientX,a[0].clientY-a[1].clientY))};}
+  w.addEventListener("touchstart",function(e){
+    if(MM.on||e.touches.length!==2||VIEW!=="quiz"||!R)return;
+    e.preventDefault();var g=pt(e);d0=g.d;on=true;mmPinchStart(g.x,g.y);
+  },{passive:false});
+  w.addEventListener("touchmove",function(e){
+    if(!on)return;if(e.touches.length<2)return;e.preventDefault();
+    var g=pt(e);mmPinch(g.d/d0,g.x,g.y);d0=g.d;
+  },{passive:false});
+  function te(e){if(on&&e.touches.length<2){on=false;mmPinchEnd();}}
+  w.addEventListener("touchend",te);w.addEventListener("touchcancel",te);
+})();
+$("mmFit").onclick=function(){R.zw=null;applyZoom();mmScrollTo($("qImg"),true);};          // 画像を画面の幅に合わせる（もとの倍率）
+$("mmAll").onclick=function(){R.zw=1/(1+2*MXF);applyZoom();mmScrollTo($("qPad"),true);};   // 余白もふくめた用紙ぜんぶを画面に入れる
 function mmBtns(){
   $("mmUndo").disabled=!MM.strokes.length;$("mmClear").disabled=!MM.strokes.length;
   $("mmOn").textContent=MM.on?"✏️ メモ中（タップでおわる）":"✏️ メモを書く";
-  $("mmNote").textContent=MM.on?"2本指で拡大・移動（画面スクロールは画像の外をなぞる）":(MM.strokes.length?"次の問題へ進むと消えます":"画像に手書きで書き込めます（次の問題へ進むと消えます）");
+  $("mmNote").textContent=MM.on?"メモを書いています（上のバーで「おわる」）":(MM.strokes.length?"次の問題へ進むと消えます":"画像や余白に手書きで書き込めます（次の問題へ進むと消えます）");
 }
 function mmSet(on){
-  MM.on=!!on;$("qBox").classList.toggle("drawing",MM.on);$("mmFloat").classList.toggle("hidden",!MM.on);
-  if(MM.on)mmPlace();
-  mmBtns();
+  on=!!on;
+  if(MM.on&&!on)MM.out=mmHasOutside();   // おわったあと、余白に書いた線が残っていれば余白も残す
+  MM.on=on;$("qPad").classList.toggle("drawing",on);$("mmFloat").classList.toggle("hidden",!on);
+  mmPaperSync();mmBtns();
 }
 $("mmOn").onclick=function(){mmSet(!MM.on)};
 $("mmOff").onclick=function(){mmSet(false)};
 $("mmUndo").onclick=function(){MM.strokes.pop();mmSave();mmDraw();mmBtns();};
 $("mmClear").onclick=function(){if(window.confirm("この問題のメモを全部消しますか？")){MM.strokes=[];mmSave();mmDraw();mmBtns();}};
-$("qImg").addEventListener("load",function(){$("qBox").classList.remove("ld","er");mmLayout();});
+$("qImg").addEventListener("load",function(){$("qBox").classList.remove("ld","er");if(VIEW==="quiz"&&R)applyZoom();else mmLayout();});
 $("qImg").addEventListener("error",function(){$("qBox").classList.remove("ld");$("qBox").classList.add("er");});
 /* iPad横向きなど横長の画面：問題の情報・拡大・メモのまとまり(#qTools)を右側の解答パネルへ移す。
    縦向きに戻したら元の位置（問題画像の上）へ戻す。条件はCSSの @media と同じにしておくこと */
@@ -1168,15 +1237,20 @@ function qLayout(){
   var wide=!!(WIDE_Q&&WIDE_Q.matches),tools=$("qTools"),sin=$("sheet").querySelector(".in");
   if(wide){if(tools.parentNode!==sin)sin.insertBefore(tools,sin.firstChild);}
   else if(tools.parentNode!==$("quiz"))$("quiz").insertBefore(tools,$("qImgWrap"));
+  // メモ中のバー：横長なら右パネルの中、縦向きなら上部バーのすぐ下（どちらも画像に重ならない）
+  var mf=$("mmFloat");
+  if(wide){if(mf.parentNode!==tools)tools.appendChild(mf);}
+  else if(mf.nextSibling!==tools||mf.parentNode!==$("quiz"))$("quiz").insertBefore(mf,tools);
   document.body.classList.toggle("qside",wide&&VIEW==="quiz");
   if(VIEW!=="quiz")return;
   var b=document.querySelector("#quiz .qbar");
   if(b&&b.offsetHeight)document.documentElement.style.setProperty("--qbar-h",b.offsetHeight+"px");
   document.documentElement.style.setProperty("--sheet-h",($("sheet").offsetHeight+16)+"px");
 }
-if(WIDE_Q){var qlCh=function(){qLayout();mmLayout();if(MM.on)mmPlace();};
+function qResize(){qLayout();if(VIEW==="quiz"&&R)applyZoom();else mmLayout();}
+if(WIDE_Q){var qlCh=qResize;
   if(WIDE_Q.addEventListener)WIDE_Q.addEventListener("change",qlCh);else if(WIDE_Q.addListener)WIDE_Q.addListener(qlCh);}
-window.addEventListener("resize",function(){qLayout();mmLayout();if(MM.on)mmPlace();});
+window.addEventListener("resize",qResize);
 /* 長押しメニュー・ダブルタップ拡大を止める（touch-action に対応していない古い端末向けの保険） */
 document.addEventListener("contextmenu",function(e){if(e.target.tagName==="IMG"||e.target.tagName==="CANVAS")e.preventDefault();});
 (function(){
@@ -1257,6 +1331,29 @@ function renderPeek(){
 function closePeek(){PEEK.open=false;$("peek").classList.add("hidden");document.body.style.overflow="";}
 /* ---------- 解説（問ごとの画像。questions/kaisetsu/<年>.js を開いたときに読み込む） ---------- */
 var KAI_S={open:false,q:null};
+/* テキスト解説の書き方（questions/kaisetsu/<年>.js）
+   # a            … 小問の見出し
+   【正解】…      … 正解の行（強調）
+   ① …  ×② …    … 選択肢ごとの説明（先頭が「×」なら誤りの選択肢として赤字）
+   > …            … ポイント（囲み）
+   = …            … 式・計算（枠）
+   **…**          … 太字　　空行 … 段落の区切り */
+function kaiHtml(t){
+  var out=[];
+  String(t).split("\n").forEach(function(line){
+    var l=line.replace(/\s+$/,"");
+    if(!l){return;}
+    var h=esc(l).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>");
+    if(/^# /.test(l))out.push('<div class="kh">'+h.slice(2)+"</div>");
+    else if(/^【正解】/.test(l))out.push('<div class="ka">'+h+"</div>");
+    else if(/^&gt; ?/.test(h))out.push('<div class="kp">💡 '+h.replace(/^&gt; ?/,"")+"</div>");
+    else if(/^= ?/.test(l))out.push('<div class="kf">'+h.replace(/^= ?/,"")+"</div>");
+    else if(/^×/.test(l))out.push('<span class="kc ng">'+h.slice(1)+"</span>");
+    else if(/^[①-⑨⓪]|^[アイウエオカⅠⅡⅢⅣ][ 　]/.test(l))out.push('<span class="kc">'+h+"</span>");
+    else out.push("<p>"+h+"</p>");
+  });
+  return out.join("");
+}
 function hasKai(q){var l=(window.KAISETSU||{})[q.y];return !!l&&l.indexOf(q.no)>=0;}
 function loadKai(y,cb){
   if(KAIS[y])return cb();
@@ -1275,11 +1372,15 @@ function openKai(){
   try{history.pushState({v:"quiz",peek:1},"")}catch(e){}
   var im=$("kaiImg"),msg=$("kaiMsg");
   im.style.display="none";im.removeAttribute("src");msg.textContent="読み込み中…";
+  $("kaiTxt").classList.add("hidden");$("kaiTxt").innerHTML="";$("kaiQh").classList.add("hidden");
   im.style.width=((R&&R.zoom)||ZOOM())*100+"%";
   loadKai(q.y,function(){
     if(!KAI_S.open||KAI_S.q!==q)return;
     var d=KAIS[q.y]&&KAIS[q.y][q.no];
-    if(d){im.src="data:image/jpeg;base64,"+d;im.style.display="";msg.textContent="";}
+    if(d&&KAIT[q.y]){   // テキストの解説：本文のあとに問題画像を見直し用に出す
+      $("kaiTxt").innerHTML=kaiHtml(d);$("kaiTxt").classList.remove("hidden");$("kaiQh").classList.remove("hidden");
+      im.src=qsrc(q);im.style.display="";msg.textContent="";
+    }else if(d){im.src="data:image/jpeg;base64,"+d;im.style.display="";msg.textContent="";}
     else msg.textContent="解説を読み込めませんでした（通信を確認してもう一度ひらいてください）";
   });
 }
@@ -1489,10 +1590,8 @@ $("qQuit").onclick=function(){
 $("qStar").onclick=function(){var id=cur().id;if(S.star[id])delete S.star[id];else S.star[id]=1;save();renderSheet();};
 
 /* zoom */
-Array.prototype.forEach.call(document.querySelectorAll(".zoom button[data-z]"),function(b){b.onclick=function(){R.zoom=parseFloat(b.getAttribute("data-z"));S.zoom=R.zoom;save();applyZoom();}});
 function applyZoom(){
-  $("qBox").style.width=(R.zoom*100)+"%";mmLayout();
-  Array.prototype.forEach.call(document.querySelectorAll(".zoom button[data-z]"),function(b){b.classList.toggle("on",Math.abs(parseFloat(b.getAttribute("data-z"))-R.zoom)<0.01)});
+  setBoxW(wcPx()*(R.zw||R.zoom));mmLayout();
 }
 
 /* timer */
