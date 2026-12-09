@@ -1938,7 +1938,7 @@ function renderCloud(){
   var el=$("iCloud");
   if(!syncUrl()){el.innerHTML='<div class="note">クラウド保存（ID＋合言葉でログイン）はまだ設定されていません。下の「引き継ぎコード」は今すぐ使えます。<br>設定のしかたは tools/sync/README.md にあります。</div>';return;}
   if(ACCT){
-    el.innerHTML='<div class="acct">ログイン中：<b>'+esc(ACCT.id)+'</b></div><div class="row2"><button class="btn" id="cSave">☁ クラウドに保存</button><button class="btn" id="cLoad">☁ 読み込む</button></div><div class="row2" style="margin-top:8px"><button class="btn" id="cLbT" style="background:var(--green2)">'+(ACCT.lb===true?"🏆 参加中（やめる）":"🏆 ランキングに参加")+'</button><button class="btn" id="cLbV">🏆 ランキングを見る</button></div><button class="danger" id="cOut" style="margin-top:0">ログアウト</button><br><button class="danger" id="cDel" style="margin-top:6px">アカウントを削除</button><div class="note" id="cStat"></div>';
+    el.innerHTML='<div class="acct">ログイン中：<b>'+esc(ACCT.id)+'</b></div><div class="row2"><button class="btn" id="cSave">☁ クラウドに保存</button><button class="btn" id="cLoad">☁ 読み込む</button></div><div class="row2" style="margin-top:8px"><button class="btn" id="cLbT" style="background:var(--green2)">'+(ACCT.lb===true?"🏆 参加中（やめる）":"🏆 ランキングに参加")+'</button><button class="btn" id="cLbV">🏆 ランキングを見る</button></div><button class="btn ghost" id="cRenB" style="margin-top:8px;width:100%">✏ ユーザー名（ID）を変更</button><div id="cRen" class="hidden" style="margin-top:8px"><div class="note">新しいIDと、いまの合言葉を入力してください（合言葉はそのまま引き継がれます）。記録・ランキングの成績も新しいIDに移ります。</div><input class="fld" id="cNid" placeholder="新しいID（ニックネーム）" maxlength="32" autocomplete="off" autocapitalize="off"><input class="fld" id="cNpw" type="password" placeholder="いまの合言葉" autocomplete="off"><div class="row2"><button class="btn" id="cRenGo">変更する</button><button class="btn ghost" id="cRenNo">やめる</button></div></div><button class="danger" id="cOut" style="margin-top:8px">ログアウト</button><br><button class="danger" id="cDel" style="margin-top:6px">アカウントを削除</button><div class="note" id="cStat"></div>';
     $("cDel").onclick=function(){
       if(!window.confirm("アカウント「"+ACCT.id+"」を削除します。クラウドに保存した記録もすべて消え、元にもどせません。\n（この端末の記録は消えません）\n\nよろしいですか？"))return;
       if(!window.confirm("本当に削除しますか？"))return;
@@ -1946,6 +1946,21 @@ function renderCloud(){
       api({a:"delete",id:ACCT.id,h:ACCT.h}).then(function(r){cres(r,function(){ACCT=null;acctSave();renderCloud();$("cStat").textContent="アカウントを削除しました。";toast("アカウントを削除しました");});}).catch(cfail);
     };
     $("cOut").onclick=function(){ACCT=null;acctSave();renderCloud();};
+    $("cRenB").onclick=function(){$("cRen").classList.toggle("hidden");};
+    $("cRenNo").onclick=function(){$("cRen").classList.add("hidden");};
+    $("cRenGo").onclick=function(){
+      var nid=($("cNid").value||"").trim(),pw=$("cNpw").value||"";
+      if(!nid||nid.length>32){cst("新しいIDは1〜32文字で入力してください");return;}
+      if(pw.length<4){cst("いまの合言葉を入力してください");return;}
+      if(nid===ACCT.id){cst("いまのIDと同じです");return;}
+      cbusy(true);cst("確認中 …");
+      Promise.all([sha256hex("kcd1:"+ACCT.id+":"+pw),sha256hex("kcd1:"+nid+":"+pw)]).then(function(hs){
+        if(hs[0]!==ACCT.h){cbusy(false);cst("合言葉が違います");return;}
+        return api({a:"rename",id:ACCT.id,h:ACCT.h,nid:nid,nh:hs[1]}).then(function(r){cres(r,function(){
+          ACCT.id=nid;ACCT.h=hs[1];LB.list=null;acctSave();renderCloud();$("cStat").textContent="ユーザー名を「"+nid+"」に変更しました。";toast("ユーザー名を変更しました");
+        });});
+      }).catch(cfail);
+    };
     $("cLbT").onclick=function(){lbSet(ACCT.lb!==true);};
     $("cLbV").onclick=openLb;
     $("cSave").onclick=function(){

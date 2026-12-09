@@ -107,6 +107,16 @@ function handle(m) {
     return { ok: true };
   }
 
+  if (m.a === 'rename') {          // ユーザー名（ID）の変更：新しいIDと、新しいIDで作り直したハッシュを受け取る
+    var nid = String(m.nid || ''), nh = String(m.nh || '');
+    if (!nid || nid.length > 32 || !/^[0-9a-f]{64}$/.test(nh)) return { ok: false, err: 'bad' };
+    if (find(s, nid)) return { ok: false, err: 'exists' };
+    s.getRange(row, 1, 1, 2).setNumberFormat('@').setValues([[nid, nh]]);
+    var rs0 = rsheet(), rrow = find(rs0, id);
+    if (rrow) rs0.getRange(rrow, 1).setNumberFormat('@').setValue(nid);
+    return { ok: true };
+  }
+
   if (m.a === 'login') {
     return { ok: true, updated: String(vals[2]), has: !!vals[3] };
   }
