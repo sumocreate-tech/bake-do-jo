@@ -40,7 +40,8 @@ self.addEventListener("fetch", function (e) {
   var req = e.request;
   if (req.method !== "GET") return;
   var url = new URL(req.url);
-  if (url.origin !== location.origin) return;          // Googleフォーム等はそのまま通す
+  if (url.origin !== location.origin) return;
+  if (url.pathname.indexOf("/api") === 0) return;          // Googleフォーム等はそのまま通す
   if (url.pathname.indexOf("/questions/img/") >= 0) { e.respondWith(cacheFirst(req)); return; }
   e.respondWith(networkFirst(req));
 });

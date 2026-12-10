@@ -1755,10 +1755,12 @@ function dec(t){
   return j;
 }
 function mergeIn(p){
-  var r=p.s||{},L=S;rollWeek();
+  var r=p.s||{},L=S,wk=weekKey();
+  var lW=(L.wk&&L.wk.k===wk)?Math.max(0,(L.xp||0)-L.wk.b):0;
+  var rW=(r.wk&&r.wk.k===wk)?Math.max(0,(r.xp||0)-r.wk.b):0;
   Object.keys(r.h||{}).forEach(function(k){var a=r.h[k],b=L.h[k];if(!b||(a.a||0)>(b.a||0))L.h[k]=a;});
-  if(r.wk&&L.wk&&r.wk.k===L.wk.k)L.wk.b=Math.min(L.wk.b,r.wk.b);
   L.xp=Math.max(L.xp||0,r.xp||0);L.best=Math.max(L.best||0,r.best||0);
+  L.wk={k:wk,b:Math.max(0,L.xp-Math.max(lW,rW))};
   Object.keys(r.star||{}).forEach(function(k){L.star[k]=1});
   var seen={};L.exams.forEach(function(e){seen[e.d+"|"+e.y]=1});
   (r.exams||[]).forEach(function(e){if(!seen[e.d+"|"+e.y])L.exams.push(e)});
@@ -1769,7 +1771,7 @@ function mergeIn(p){
 }
 function replaceWith(p){
   try{localStorage.setItem(KEY,JSON.stringify(p.s||{}))}catch(e){}
-  S=load();
+  S=load();rollWeek();
 }
 var XP_=null,XFROM="";
 function markSynced(){if(ACCT){ACCT.last=Date.now();acctSave();}}
@@ -2109,7 +2111,7 @@ if("serviceWorker" in navigator&&/^https?:/.test(location.protocol)){
   navigator.serviceWorker.register("sw.js").then(function(){return navigator.serviceWorker.ready}).then(function(reg){
     // 問題パック（問題の情報）と問題画像をぜんぶ端末に保存しておく（オフライン用）。
     // 起動直後の読み込みをじゃましないよう、少し待ってから裏で少しずつ保存する
-    var urls=(window.QUESTION_PACKS||[]).map(function(f){return "questions/"+f});
+    var urls=(window.QUESTION_PACKS||[]).map(function(f){return "questions/"+f}).concat(["questions/kaisetsu/index.js"]).concat(Object.keys(window.KAISETSU||{}).map(function(y){return "questions/kaisetsu/"+y+".js"}));
     QDATA.forEach(function(q){if(PK[q.y].img)urls.push(qsrc(q));});
     setTimeout(function(){if(reg.active)reg.active.postMessage({type:"cacheAll",urls:urls});},5000);
   }).catch(function(){});
