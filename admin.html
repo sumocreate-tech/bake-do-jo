@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>お知らせ管理</title>
+<style>
+  :root{--bg:#f6f1e4;--ink:#1d2420;--sub:#5d6a62;--pri:#1d2f4f;--line:#d9cfb8;--ng:#c0392b;--ok:#2f7d4f}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
+  .top{background:var(--pri);color:#fff;padding:14px 16px;font-weight:800;font-size:17px;display:flex;align-items:center;justify-content:space-between}
+  .wrap{max-width:680px;margin:16px auto;padding:0 14px 40px}
+  .card{background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+  h2{margin:0 0 12px;font-size:16px;color:var(--pri)}
+  label{display:block;font-size:12.5px;font-weight:700;color:var(--sub);margin:10px 0 4px}
+  input[type=text],input[type=date],input[type=password],input[type=url],textarea{width:100%;padding:10px;border:1.5px solid var(--line);border-radius:8px;font-size:15px;font-family:inherit;background:#fffdf8}
+  textarea{min-height:96px;resize:vertical}
+  .chk{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:14px;font-weight:700;color:var(--ink);cursor:pointer}
+  .chk input{width:18px;height:18px}
+  .row{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+  .btn{background:var(--pri);color:#fff;border:0;border-radius:9px;padding:10px 16px;font-size:14px;font-weight:800;cursor:pointer;flex:1;min-width:110px}
+  .btn.ghost{background:#fff;color:var(--pri);border:1.5px solid var(--pri)}
+  .btn.ok{background:var(--ok)}
+  .btn.ng{background:#fff;color:var(--ng);border:1.5px solid var(--ng)}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .msg{font-size:13px;margin-top:10px;font-weight:700}
+  .msg.er{color:var(--ng)}.msg.ok{color:var(--ok)}
+  .item{border:1.5px solid var(--line);border-radius:10px;padding:12px;margin-top:10px;background:#fffdf8}
+  .item .meta{font-size:12px;color:var(--sub);font-weight:700}
+  .item .pin{display:inline-block;background:#fde9e3;color:#c0392b;border-radius:5px;padding:1px 6px;font-size:11px;margin-right:6px}
+  .item .ttl{font-size:15px;font-weight:800;margin:4px 0}
+  .item .bdy{font-size:13.5px;color:#333;white-space:pre-wrap}
+  .item .lnk{font-size:12px;color:var(--pri);word-break:break-all;margin-top:4px}
+  .hidden{display:none!important}
+</style>
+</head>
+<body>
+<div class="top">
+  <span>🔔 お知らせ管理</span>
+  <a href="./" style="color:#fff;font-size:13px;text-decoration:none;border:1px solid rgba(255,255,255,.5);padding:4px 10px;border-radius:6px">道場へ戻る</a>
+</div>
+<div class="wrap">
+  <div class="card" id="loginCard">
+    <h2>管理者ログイン</h2>
+    <label>管理者パスワード（Cloudflare の ADMIN_PASS）</label>
+    <input type="password" id="pass" placeholder="パスワードを入力" autocomplete="current-password">
+    <div class="row">
+      <button class="btn" id="loginBtn">ログイン</button>
+    </div>
+    <div class="msg" id="loginMsg"></div>
+  </div>
+
+  <div id="mainArea" class="hidden">
+    <div class="card">
+      <h2 id="formTitle">新しいお知らせを投稿</h2>
+      <input type="hidden" id="editId" value="">
+      <label>日付</label>
+      <input type="date" id="fDate">
+      <label>タイトル</label>
+      <input type="text" id="fTitle" placeholder="例：2026年の解説を追加しました" maxlength="100">
+      <label>本文</label>
+      <textarea id="fBody" placeholder="お知らせの内容を入力"></textarea>
+      <label>リンクURL（任意）</label>
+      <input type="url" id="fLink" placeholder="https://...">
+      <label class="chk"><input type="checkbox" id="fImp"> 📌 重要（一番上に固定する）</label>
+      <div class="row">
+        <button class="btn ok" id="saveBtn">保存・公開する</button>
+        <button class="btn ghost hidden" id="cancelBtn">編集をやめる</button>
+      </div>
+      <div class="msg" id="formMsg"></div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+        <h2 style="margin:0">公開中のお知らせ一覧</h2>
+        <button class="btn ghost" id="importBtn" style="flex:none;padding:6px 12px;font-size:12px">notices.json から取り込む</button>
+      </div>
+      <div id="listArea"><div style="font-size:13px;color:var(--sub);margin-top:10px">読み込み中…</div></div>
+    </div>
+  </div>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+let PASS = sessionStorage.getItem("dojo_admin_pass") || "";
+let LIST = [];
+
+function todayStr() {
+  const t = new Date(Date.now() + 9 * 3600 * 1000);
+  return t.toISOString().slice(0, 10);
+}
+$("fDate").value = todayStr();
+
+async function apiPost(body) {
+  const r = await fetch("api", {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(body)
+  });
+  return r.json();
+}
+
+function errMsg(code) {
+  if (code === "nopass") return "Cloudflare の Environment variables に「ADMIN_PASS」が設定されていません。";
+  if (code === "auth") return "パスワードが違います。";
+  if (code === "bad") return "タイトルまたは本文を入力してください。";
+  return "通信またはサーバーエラーが発生しました。";
+}
+
+function esc(s) {
+  return String(s || "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+}
+
+function resetForm() {
+  $("editId").value = "";
+  $("formTitle").textContent = "新しいお知らせを投稿";
+  $("fDate").value = todayStr();
+  $("fTitle").value = "";
+  $("fBody").value = "";
+  $("fLink").value = "";
+  $("fImp").checked = false;
+  $("cancelBtn").classList.add("hidden");
+}
+
+function renderList() {
+  const el = $("listArea");
+  if (!LIST.length) {
+    el.innerHTML = '<div style="font-size:13px;color:var(--sub);margin-top:12px">まだお知らせがありません。「notices.json から取り込む」で元の内容を一括コピーできます。</div>';
+    return;
+  }
+  el.innerHTML = LIST.map((n, i) => `
+    <div class="item">
+      <div class="meta">${n.important ? '<span class="pin">📌 重要</span>' : ""}${esc(n.date)}</div>
+      <div class="ttl">${esc(n.title)}</div>
+      ${n.body ? `<div class="bdy">${esc(n.body)}</div>` : ""}
+      ${n.link ? `<div class="lnk">${esc(n.link)}</div>` : ""}
+      <div class="row" style="margin-top:10px">
+        <button class="btn ghost" onclick="editItem(${i})">✏ 編集</button>
+        <button class="btn ng" onclick="delItem(${i})">🗑 削除</button>
+      </div>
+    </div>
+  `).join("");
+}
+
+window.editItem = function(i) {
+  const n = LIST[i];
+  if (!n) return;
+  $("editId").value = n.rawId;
+  $("formTitle").textContent = "お知らせを編集";
+  $("fDate").value = n.date || todayStr();
+  $("fTitle").value = n.title || "";
+  $("fBody").value = n.body || "";
+  $("fLink").value = n.link || "";
+  $("fImp").checked = !!n.important;
+  $("cancelBtn").classList.remove("hidden");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+};
+
+window.delItem = async function(i) {
+  const n = LIST[i];
+  if (!n || !confirm(`「${n.title}」を削除しますか？`)) return;
+  const r = await apiPost({ a: "notice_delete", pass: PASS, rawId: n.rawId });
+  if (!r.ok) { alert(errMsg(r.err)); return; }
+  LIST = r.list || [];
+  renderList();
+};
+
+async function doLogin(p) {
+  $("loginMsg").textContent = "確認中…";
+  $("loginMsg").className = "msg";
+  try {
+    const r = await apiPost({ a: "notice_auth", pass: p });
+    if (!r.ok) {
+      $("loginMsg").textContent = errMsg(r.err);
+      $("loginMsg").className = "msg er";
+      return;
+    }
+    PASS = p;
+    sessionStorage.setItem("dojo_admin_pass", PASS);
+    LIST = r.list || [];
+    $("loginCard").classList.add("hidden");
+    $("mainArea").classList.remove("hidden");
+    renderList();
+  } catch (e) {
+    $("loginMsg").textContent = "通信できませんでした（Pages Functions / D1 の設定を確認してください）";
+    $("loginMsg").className = "msg er";
+  }
+}
+
+$("loginBtn").onclick = () => doLogin($("pass").value);
+$("cancelBtn").onclick = resetForm;
+
+$("saveBtn").onclick = async () => {
+  $("formMsg").textContent = "保存中…";
+  $("formMsg").className = "msg";
+  $("saveBtn").disabled = true;
+  try {
+    const r = await apiPost({
+      a: "notice_save",
+      pass: PASS,
+      rawId: Number($("editId").value || 0),
+      date: $("fDate").value,
+      title: $("fTitle").value,
+      body: $("fBody").value,
+      link: $("fLink").value,
+      important: $("fImp").checked
+    });
+    if (!r.ok) {
+      $("formMsg").textContent = errMsg(r.err);
+      $("formMsg").className = "msg er";
+    } else {
+      LIST = r.list || [];
+      renderList();
+      resetForm();
+      $("formMsg").textContent = "保存しました！";
+      $("formMsg").className = "msg ok";
+    }
+  } catch (e) {
+    $("formMsg").textContent = "通信エラーが発生しました。";
+    $("formMsg").className = "msg er";
+  } finally {
+    $("saveBtn").disabled = false;
+  }
+};
+
+$("importBtn").onclick = async () => {
+  if (!confirm("元の notices.json の内容を一覧に取り込みますか？")) return;
+  try {
+    const res = await fetch("notices.json", { cache: "no-store" });
+    if (!res.ok) throw new Error();
+    const arr = await res.json();
+    for (const item of arr) {
+      await apiPost({
+        a: "notice_save",
+        pass: PASS,
+        rawId: 0,
+        date: item.date || todayStr(),
+        title: item.title || "",
+        body: item.body || "",
+        link: item.link || "",
+        important: !!item.important
+      });
+    }
+    const r = await apiPost({ a: "notice_auth", pass: PASS });
+    if (r.ok) { LIST = r.list || []; renderList(); }
+    alert("取り込みました！");
+  } catch (e) {
+    alert("notices.json を読み込めませんでした。");
+  }
+};
+
+if (PASS) doLogin(PASS);
+</script>
+</body>
+</html>

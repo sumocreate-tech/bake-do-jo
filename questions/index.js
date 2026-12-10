@@ -88,7 +88,7 @@ window.FEEDBACK = {
 };
 
 // ↓↓↓ お知らせ（右上の🔔）の読み込み元。空 "" のときは同じフォルダの notices.json を読む ↓↓↓
-window.NOTICES = { url: "" };
+window.NOTICES = { url: "api?a=notices" };
 
 // ↓↓↓ クラウド保存（アカウント）。Apps Script のウェブアプリURL。空なら「引き継ぎコード」だけ使える ↓↓↓
 window.SYNC = { url: "api" };
