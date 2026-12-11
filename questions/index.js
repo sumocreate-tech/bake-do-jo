@@ -88,7 +88,8 @@ window.FEEDBACK = {
 };
 
 // ↓↓↓ お知らせ（右上の🔔）の読み込み元。空 "" のときは同じフォルダの notices.json を読む ↓↓↓
-window.NOTICES = { url: "api?a=notices" };
+var _isGhPages = (typeof location !== "undefined" && location.hostname.endsWith(".github.io"));
+window.NOTICES = { url: _isGhPages ? "" : "api?a=notices" };
 
-// ↓↓↓ クラウド保存（アカウント）。Apps Script のウェブアプリURL。空なら「引き継ぎコード」だけ使える ↓↓↓
-window.SYNC = { url: "api" };
+// ↓↓↓ クラウド保存（アカウント）。GitHub Pages では GAS、Cloudflare Pages では api を使う ↓↓↓
+window.SYNC = { url: _isGhPages ? "https://script.google.com/macros/s/AKfycbyIYSJcVAD0h7xnIo1Y88S9PFEiELMeRyF7c0tYYdaAAG0t2QtdYlhhAibQKszMzIjY/exec" : "api" };
