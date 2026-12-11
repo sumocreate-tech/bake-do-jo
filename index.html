@@ -608,6 +608,25 @@ table.dt a{color:var(--green2)}
   <div class="row"><button class="btn ghost" id="xNo">やめる</button><button class="btn red" id="xRep">上書き</button><button class="btn" id="xMerge" style="background:var(--green2)">合わせる</button></div>
 </div></div>
 
+<div class="modal hidden" id="migModal"><div class="box">
+  <h3>📢 新しいサイトへ移転しました</h3>
+  <div class="sm" style="margin:6px 0 10px;line-height:1.65">
+    この旧版（GitHub Pages）は近く終了し、新しいサイトへ移転します。<br>
+    <b>これまでの記録の移行手順：</b><br>
+    ① 下の「引き継ぎコードをコピー」を押す（または右上の ⓘ → データの引き継ぎ からコピー）<br>
+    ②「新しい道場を開く」から新サイトへ移動する<br>
+    ③ 新サイトの右上の ⓘ → データの引き継ぎ にコードを貼り付けて読み込む<br>
+    <span style="opacity:.85">※ クラウド保存やランキングを使う場合は、新サイトでアカウントにログイン（または新規作成）して保存してください。</span>
+  </div>
+  <div class="row" style="flex-wrap:wrap;gap:8px">
+    <button class="btn" id="migCopy" style="background:var(--green2);flex:1;min-width:160px">📋 引き継ぎコードをコピー</button>
+    <a class="btn" id="migGo" href="https://sumono-bake-do-jo.pages.dev/index.html" target="_blank" rel="noopener" style="text-align:center;text-decoration:none;flex:1;min-width:140px">🚀 新しい道場を開く</a>
+  </div>
+  <div class="row" style="margin-top:8px">
+    <button class="btn ghost" id="migClose" style="width:100%">閉じる</button>
+  </div>
+</div></div>
+
 <div class="modal hidden" id="lbModal"><div class="box">
   <h3>🏆 みんなのランキング</h3>
   <div class="who" id="lbWho"></div>
@@ -2106,6 +2125,11 @@ $("loading").style.display="none";
 renderHome();
 openFromLink();
 setTimeout(lbProbe,1500);
+if(location.hostname.endsWith(".github.io")&&$("migModal")){
+  $("migModal").classList.remove("hidden");
+  $("migCopy").onclick=function(){copyText(enc(payload()),function(){toast("引き継ぎコードをコピーしました");});};
+  $("migClose").onclick=function(){$("migModal").classList.add("hidden");};
+}
 /* ---------- オフライン対応（PWA）---------- */
 if("serviceWorker" in navigator&&/^https?:/.test(location.protocol)){
   navigator.serviceWorker.register("sw.js").then(function(){return navigator.serviceWorker.ready}).then(function(reg){
