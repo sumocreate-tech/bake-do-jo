@@ -2727,10 +2727,13 @@ $("sReset").onclick=function(){if(window.confirm("成績・XP・ブックマー�
 
 /* ---------- 間違いの報告 ---------- */
 var FB=window.FEEDBACK||{};
-function fbMethod(){return (FB.form&&FB.form.action&&FB.form.entry)?"form":FB.github?"github":FB.email?"email":"none";}
+function fbMethod(){return FB.api?"api":(FB.form&&FB.form.action&&FB.form.entry)?"form":FB.github?"github":FB.email?"email":"none";}
 var FBQ=null;
+function fbChecks(q){return Array.prototype.map.call(document.querySelectorAll("#"+(q?(q.rx?"fbR":"fbQ"):"fbG")+" input:checked"),function(c){return c.value});}
+/* 報告の種類：問題・解答の間違い（mistake）／ 動かないなどの不具合（bug）／ ご意見・要望（feedback） */
+function fbKind(q,checks){return q?"mistake":(checks.indexOf("動かない・表示がおかしい")>=0?"bug":"feedback");}
 function fbBody(q){
-  var checks=Array.prototype.map.call(document.querySelectorAll("#"+(q?(q.rx?"fbR":"fbQ"):"fbG")+" input:checked"),function(c){return c.value});
+  var checks=fbChecks(q);
   var L=[];
   if(q&&q.rx){rxFbLines(q,L);}
   else if(q){
@@ -2757,8 +2760,8 @@ function openFb(q){
   Array.prototype.forEach.call(document.querySelectorAll("#fbModal input"),function(c){c.checked=false});
   $("fbText").value="";
   var m=fbMethod();
-  $("fbSend").textContent=m==="form"?"送る":m==="github"?"GitHubで送る":m==="email"?"メールで送る":"共有で送る";
-  $("fbHint").textContent=m==="form"?"そのまま送れます（ログイン不要）。":m==="github"?"GitHub のページが開きます（GitHub のログインが必要。内容は自動で入ります）。"
+  $("fbSend").textContent=(m==="api"||m==="form")?"送る":m==="github"?"GitHubで送る":m==="email"?"メールで送る":"共有で送る";
+  $("fbHint").textContent=(m==="api"||m==="form")?"そのまま送れます（ログイン不要）。":m==="github"?"GitHub のページが開きます（GitHub のログインが必要。内容は自動で入ります）。"
     :m==="email"?"メールアプリが開きます。そのまま送信してください。"
     :"送り先がまだ設定されていません。「コピー」して、LINE やメールに貼って送ってください。（設定のしかたは questions/index.js の先頭）";
   $("fbModal").classList.remove("hidden");
@@ -2775,6 +2778,19 @@ $("fbCopy").onclick=function(){var q=FBQ;copyText(fbBody(q),function(){$("fbModa
 $("fbSend").onclick=function(){
   var q=FBQ,body=fbBody(q),title=q?(q.rx?"[報告] 反応式道場 "+q.id:"[報告] "+qname(q)):"[ご意見] 過去問道場",m=fbMethod();
   $("fbModal").classList.add("hidden");markReported(q);
+  function toForm(){
+    if(FB.form&&FB.form.action&&FB.form.entry){var d=new URLSearchParams();d.append(FB.form.entry,body);
+      fetch(FB.form.action,{method:"POST",mode:"no-cors",body:d}).then(function(){toast("送りました。ありがとう！")},function(){copyText(body,function(){toast("送れなかったのでコピーしました")})});}
+    else copyText(body,function(){toast("送れなかったのでコピーしました")});
+  }
+  if(m==="api"){
+    var ck=fbChecks(q);
+    var pl={a:"feedback_send",site:FB.site||"",kind:fbKind(q,ck),ref:q?(q.rx?"rx:"+q.id:q.id):"",title:title,checks:ck,memo:$("fbText").value.trim(),body:body,page:location.href.split("#")[0],ua:navigator.userAgent.slice(0,200)};
+    toast("送信中…");
+    fetch(FB.api,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(pl),keepalive:true})
+      .then(function(r){return r.json()}).then(function(r){if(r&&r.ok)toast("送りました。ありがとう！");else toForm();},toForm);
+    return;
+  }
   if(m==="form"){
     var d=new URLSearchParams();d.append(FB.form.entry,body);
     fetch(FB.form.action,{method:"POST",mode:"no-cors",body:d}).then(function(){toast("送りました。ありがとう！")},function(){copyText(body,function(){toast("送れなかったのでコピーしました")})});
