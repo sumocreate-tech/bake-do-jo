@@ -499,6 +499,11 @@ sub,sup{line-height:0;font-size:.7em}
 .rxo .mols{justify-content:flex-start}
 .rxli .mol .mn,.rxri .mol .mn{font-size:11px}
 .rxrep{text-align:right;margin-top:6px}
+.segtab{display:flex;background:#e6ddc6;border-radius:12px;padding:4px}
+.segtab button{flex:1;padding:10px 6px;border-radius:9px;font-size:14px;font-weight:800;color:#5a523e;line-height:1.3}
+.segtab button small{display:block;font-size:11.5px;font-weight:700;opacity:.8}
+.segtab button.on{background:var(--paper2);color:var(--green);box-shadow:0 1px 4px rgba(0,0,0,.15)}
+#suTabs{margin-top:14px}
 .rxstat{display:flex;background:var(--paper2);border:1.5px solid var(--line);border-radius:14px;padding:12px 6px}
 .rxstat div{flex:1;text-align:center;border-left:1px solid var(--line)}
 .rxstat div:first-child{border-left:none}
@@ -593,6 +598,7 @@ sub,sup{line-height:0;font-size:.7em}
         <div id="suOrd" class="hidden"><div class="lbl">出題順</div><div class="chips" id="fOrd"></div></div>
       </div>
     </div>
+    <div class="sec hidden" id="suTabs"><div class="segtab"><button id="tabQ"></button><button id="tabRx"></button></div></div>
     <div class="sec hidden" id="suTableBox"><h2 id="tblH">問題一覧</h2>
       <div class="tools"><button class="chip" id="tAll">全選択</button><button class="chip" id="tNone">全解除</button><span class="tn" id="tNote">見出しタップで並べ替え・▶で1問だけ</span></div>
       <div class="tblwrap"><table id="tbl"></table></div>
@@ -600,8 +606,8 @@ sub,sup{line-height:0;font-size:.7em}
     <div class="sec hidden" id="suNoQ"><div class="note">過去問でまちがえた問題はありません。</div></div>
     <div class="sec hidden" id="suRxBox"><h2 id="rxwHead">⚗️ 反応式道場でまちがえた反応</h2>
       <div class="tools"><button class="chip" id="rxwAll">全選択</button><button class="chip" id="rxwNone">全解除</button><span class="tn">行タップで選ぶ・▶で1つだけ</span></div>
+      <div class="tools"><span class="tn" style="margin-right:6px">並び順</span><span class="chips" id="rxwSort" style="margin:0"></span></div>
       <div class="rxwl" id="rxwList"></div>
-      <button class="btn" id="rxwStart" style="width:100%;margin:10px 0 0;padding:13px;background:#1f6a43">選んだ反応を復習する</button>
     </div>
   </div>
   <div class="startbar"><div class="in"><div class="cnt" id="poolCount"></div><button class="btn go" id="suStart">スタート</button></div></div>
@@ -1001,8 +1007,8 @@ var MODES={
   random:{t:"ランダム道場",d:"条件を決めて、ランダムに出題。1問ごとに答え合わせ、連続正解でコンボボーナス。"},
   quick:{t:"ぱっと見道場",d:"計算のいらない問題だけを厳選してランダムに出題。知識だけでサクサク解ける問題で、無機・有機の暗記をチェック。"},
   pick:{t:"えらんで出題",d:"年度・大問・分野・タイプで絞り込み、一覧のチェックで解く問題を選びます。行タップでチェックのON/OFF、「▶」でその1問だけ解けます。"},
-  wrong:{t:"復習モード",d:"最後に間違えた問題の一覧です。出題したい問題にチェックを入れてスタート。行の「▶」でその1問だけ解けます。"},
-  star:{t:"ブックマーク",d:"ブックマークした問題の一覧です。出題したい問題にチェックを入れてスタート。★で印を外せます。"},
+  wrong:{t:"復習モード",d:"最後に間違えた問題・反応の一覧です。上のタブで「過去問」と「反応式」を切りかえて、出題したいものにチェックを入れてスタート。行の「▶」でその1問だけ解けます。"},
+  star:{t:"ブックマーク",d:"ブックマークした問題・反応の一覧です。上のタブで「過去問」と「反応式」を切りかえて、出題したいものにチェックを入れてスタート。★で印を外せます。"},
   exam:{t:"本番演習",d:"1年分の無機・有機の大問を通しで解きます。制限時間つきで、採点は最後にまとめて。時間切れでも続けられます（タイマーが赤くなるだけ）。"}
 };
 function pickRows(){
@@ -1020,7 +1026,7 @@ function pool(){var f=S.f;return basePool().filter(function(q){return f.off.inde
 function weak(q){var h=S.h[q.id];if(!h)return 0.5;return (h.last?0:1)+(h.a-h.c)/(h.a+1);}
 function openSetup(mode){
   if((mode==="wrong"||mode==="star")&&!(SU.mode=mode,basePool().length)&&!(mode==="wrong"&&rxWrong().length)&&!(mode==="star"&&rxStars().length)){toast(mode==="wrong"?"復習する問題はまだありません":"ブックマークはまだありません");return;}
-  SU.mode=mode;
+  SU.mode=mode;SU.tab=null;
   $("suTitle").textContent=MODES[mode].t;$("suDesc").textContent=MODES[mode].d;
   var ex=mode==="exam";
   $("suExamBox").classList.toggle("hidden",!ex);
@@ -1147,6 +1153,7 @@ $("suStart").onclick=function(){
     var p=PK[SU.exam];if(!p)return;
     start(QDATA.filter(function(q){return q.y===p.id}).map(function(q){return q.id}),"exam",p.name+" 本番演習",p.id);return;
   }
+  if((m==="wrong"||m==="star")&&SU.tab==="rx"){rxReviewOf(m)();return;}
   if(m==="wrong"||m==="star"||m==="pick"){
     var ids=SU.rows.filter(function(q){return SU.sel[q.id]}).map(function(q){return q.id});
     if(m==="pick"&&S.pf.ord==="shuffle")shuffle(ids);
@@ -2215,22 +2222,44 @@ function rxToggleStar(id){if(S.rxs[id])delete S.rxs[id];else S.rxs[id]=1;save();
   Array.prototype.forEach.call(document.querySelectorAll('[data-rxs="'+id+'"]'),function(b){b.textContent=b.classList.contains("rxstar")?(S.rxs[id]?"★ ブックマーク中":"☆ ブックマーク"):(S.rxs[id]?"★":"☆");b.classList.toggle("on",!!S.rxs[id]);});
   if(VIEW==="setup"&&SU.mode==="star"){renderRxWrong();if(!rxStars().length&&!(SU.rows&&SU.rows.length))toast("ブックマークした反応はなくなりました");}}
 document.addEventListener("click",function(e){var b=e.target.closest("[data-rxs]");if(!b)return;e.stopPropagation();rxToggleStar(b.getAttribute("data-rxs"));},true);
+var RXWSORT=[["sec","分野順"],["rate","正答率が低い順"],["cnt","解いた回数が多い順"]];
+function rxRate(o){var h=S.rx[o.id];return h&&h.a?h.c/h.a:2;}
 function renderRxWrong(){
-  var m=SU.mode,on=m==="wrong"||m==="star",rows=on?rxBoxRows():[],sel=RXW[m]||{};
-  $("suRxBox").classList.toggle("hidden",!on||!rows.length);
-  var hasQ=SU.rows&&SU.rows.length;
-  $("suTableBox").classList.toggle("hidden",on?!hasQ:$("suTableBox").classList.contains("hidden"));
-  $("suNoQ").classList.toggle("hidden",!on||!!hasQ);
-  $("suNoQ").firstChild.textContent=m==="star"?"ブックマークした過去問はありません。":"過去問でまちがえた問題はありません。";
-  document.querySelector("#setup .startbar").classList.toggle("hidden",on&&!hasQ);
-  if(!on||!rows.length)return;
+  var m=SU.mode,on=m==="wrong"||m==="star";
+  $("suTabs").classList.toggle("hidden",!on);
+  if(!on){$("suRxBox").classList.add("hidden");$("suNoQ").classList.add("hidden");document.querySelector("#setup .startbar").classList.remove("hidden");return;}
+  var rows=rxBoxRows(),sel=RXW[m],hasQ=!!(SU.rows&&SU.rows.length);
+  if(!SU.tab)SU.tab=(hasQ||!rows.length)?"q":"rx";
+  var tq=SU.tab==="q";
+  $("tabQ").innerHTML="📝 センター・共テ過去問<small>"+(SU.rows?SU.rows.length:0)+" 問</small>";
+  $("tabRx").innerHTML="⚗️ 反応式<small>"+rows.length+" 個</small>";
+  $("tabQ").classList.toggle("on",tq);$("tabRx").classList.toggle("on",!tq);
+  $("suTableBox").classList.toggle("hidden",!tq||!hasQ);
+  $("suNoQ").classList.toggle("hidden",!tq||hasQ);
+  $("suNoQ").firstChild.textContent=m==="star"?"ブックマークした過去問はありません。問題画面の「☆ ブックマーク」でつけられます。":"過去問でまちがえた問題はありません。";
+  $("suRxBox").classList.toggle("hidden",tq);
+  document.querySelector("#setup .startbar").classList.remove("hidden");
+  if(tq){if(!hasQ){$("poolCount").textContent="過去問の問題はありません";$("suStart").disabled=true;}return;}
+  $("rxwHead").textContent=(m==="star"?"⚗️ ブックマークした反応":"⚗️ 反応式道場でまちがえた反応")+"（"+rows.length+"）";
+  var sk=RXW.sort||"sec";
+  $("rxwSort").innerHTML=RXWSORT.map(function(x){return '<button class="chip'+(x[0]===sk?" on":"")+'" data-rxsort="'+x[0]+'">'+x[1]+"</button>"}).join("");
+  if(!rows.length){
+    $("rxwList").innerHTML='<div class="note" style="padding:14px">'+(m==="star"?"ブックマークした反応はありません。反応式道場の出題画面や「反応の一覧」の ☆ でつけられます。":"反応式道場でまちがえた反応はありません。")+"</div>";
+    $("poolCount").textContent="反応はありません";$("suStart").disabled=true;return;
+  }
+  rows=rows.slice();
+  if(sk==="rate")rows.sort(function(a,b){return rxRate(a)-rxRate(b)});
+  else if(sk==="cnt")rows.sort(function(a,b){return ((S.rx[b.id]||{}).a||0)-((S.rx[a.id]||{}).a||0)});
   rows.forEach(function(o){if(sel[o.id]==null)sel[o.id]=true;});
   $("rxwList").innerHTML=rows.map(function(o){var h=S.rx[o.id],ck=sel[o.id];
-    return '<div class="rxwr'+(ck?"":" off")+'" data-rxw-id="'+o.id+'"><input type="checkbox"'+(ck?" checked":"")+'><div class="bd"><div class="ty">'+esc((RXS[o.s]||{}).t||"")+(o.x?"・＋α":"")+"　"+(h?"正答 "+h.c+"/"+h.a+(h.last?"（前回○）":"（前回×）"):"まだ解いていない")+'</div><div class="fl">'+fm(o.f)+' <b>— '+fm(o.r)+' →</b> '+fm(o.t)+"</div></div>"+(m==="star"?rxStarBtn(o.id,"rxsb"):"")+'<button class="go1" data-rxw-go="'+o.id+'">▶</button></div>';}).join("");
+    return '<div class="rxwr'+(ck?"":" off")+'" data-rxw-id="'+o.id+'"><input type="checkbox"'+(ck?" checked":"")+'><div class="bd"><div class="ty">'+esc((RXS[o.s]||{}).t||"")+(o.x?"・＋α":"")+"　"+(h?"正答 "+h.c+"/"+h.a+"（"+Math.round(h.c/h.a*100)+"%）"+(h.last?"・前回○":"・前回×"):"まだ解いていない")+'</div><div class="fl">'+fm(o.f)+' <b>— '+fm(o.r)+' →</b> '+fm(o.t)+"</div></div>"+(m==="star"?rxStarBtn(o.id,"rxsb"):"")+'<button class="go1" data-rxw-go="'+o.id+'">▶</button></div>';}).join("");
   var n=rows.filter(function(o){return sel[o.id]}).length;
-  $("rxwStart").textContent="選んだ "+n+" 個の反応を"+(m==="star"?"出題する":"復習する");$("rxwStart").disabled=!n;
-  $("rxwHead").textContent=(m==="star"?"⚗️ ブックマークした反応":"⚗️ 反応式道場でまちがえた反応")+"（"+rows.length+"）";
+  $("poolCount").textContent="選択 "+n+" / "+rows.length+" 個の反応";
+  $("suStart").disabled=!n;
 }
+$("tabQ").onclick=function(){SU.tab="q";renderFilters();renderRxWrong();};
+$("tabRx").onclick=function(){SU.tab="rx";renderRxWrong();};
+$("rxwSort").addEventListener("click",function(e){var b=e.target.closest("[data-rxsort]");if(b){RXW.sort=b.getAttribute("data-rxsort");renderRxWrong();}});
 $("rxwList").addEventListener("click",function(e){
   var g=e.target.closest("[data-rxw-go]");if(g){var o=RXB[g.getAttribute("data-rxw-go")];rxBegin([o],(SU.mode==="star"?"ブックマーク":"反応式の復習")+"（1つ）");return;}
   var r=e.target.closest("[data-rxw-id]");if(r){var id=r.getAttribute("data-rxw-id"),sel=RXW[SU.mode];sel[id]=!sel[id];renderRxWrong();}
@@ -2244,7 +2273,6 @@ function rxReviewOf(m){
     rxBegin(shuffle(l),m==="star"?"ブックマークした反応":"反応式の復習",again);
   };
 }
-$("rxwStart").onclick=function(){rxReviewOf(SU.mode)();};
 
 
 /* ---------- お知らせ ---------- */
