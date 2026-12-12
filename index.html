@@ -223,7 +223,7 @@ img,canvas{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;
 
 /* ---------- stats ---------- */
 .srow{display:flex;align-items:center;margin:10px 0;font-size:14px}
-.srow .nm{width:96px;font-weight:700}
+.srow .nm{width:96px;font-weight:700;font-size:13px;line-height:1.3}
 .srow .bb{flex:1;height:14px;background:#e6ddc6;border-radius:7px;overflow:hidden;margin:0 10px}
 .srow .bb i{display:block;height:100%;background:var(--green2)}
 .srow .pc{width:84px;text-align:right;font-size:12px;color:var(--sub)}
@@ -420,6 +420,69 @@ table.dt a{color:var(--green2)}
   :root{--side-w:380px}
   .sheet .bub{width:34px;height:42px;flex-basis:34px}
 }
+
+/* ---------- 反応式道場 ---------- */
+sub,sup{line-height:0;font-size:.7em}
+.mode.rx{grid-column:1/-1;background:linear-gradient(135deg,#e6f4ec,#d2ecde);border-color:#7fbf9b}
+.mode.rx h3{color:#1f6a43}
+.chip .cn{font-size:10.5px;opacity:.75;font-weight:700}
+.chip.gall{border-style:dashed}
+.rxw{padding-bottom:120px}
+.rxtags{display:flex;flex-wrap:wrap;margin:2px 0 6px}
+.tag.rxt{background:#e3f1e8;color:#1f6a43}
+.tag.rxx{background:#fff1c7;color:#8a5a00}
+.rxcard{background:var(--paper2);border:1.5px solid var(--line);border-radius:14px;padding:14px 12px 12px}
+.rxask{font-size:14px;font-weight:800;color:var(--green2);text-align:center}
+.rxhint{font-size:12px;color:var(--sub);text-align:center;margin-top:8px}
+.rxflow{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;margin:12px 0 2px}
+.rxflow .nd{border:2px solid var(--ink);background:#fff;border-radius:8px;padding:8px 12px;font-size:18px;font-weight:800;text-align:center;max-width:100%;line-height:1.45;margin:4px 0}
+.rxflow .nd.q{border-style:dashed;border-color:var(--mark);color:var(--mark);min-width:64px}
+.rxflow .ar{display:flex;flex-direction:column;align-items:center;font-size:13.5px;font-weight:800;color:var(--green2);min-width:84px;max-width:56%;margin:4px 6px}
+.rxflow .ar span{text-align:center;line-height:1.4;padding:0 4px}
+.rxflow .ar span.q{color:var(--mark);font-size:20px}
+.rxflow .ar i{display:block;align-self:stretch;height:2px;background:var(--green2);position:relative;margin:4px 8px 0 0}
+.rxflow .ar i:after{content:"";position:absolute;right:-8px;top:-5px;border-top:6px solid transparent;border-bottom:6px solid transparent;border-left:10px solid var(--green2)}
+.rxch{display:grid;grid-template-columns:1fr;grid-gap:10px;margin-top:14px}
+@media(min-width:700px){.rxch:not(.eq){grid-template-columns:1fr 1fr}}
+.rxo{display:flex;align-items:center;text-align:left;background:var(--paper2);border:2px solid var(--line);border-radius:12px;padding:12px 14px;font-size:16px;font-weight:700;line-height:1.55;box-shadow:0 2px 0 var(--line);overflow-wrap:anywhere}
+.rxch.eq .rxo{font-size:15.5px}
+.rxo:active{transform:translateY(2px);box-shadow:none}
+.rxo .k{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--mark);color:var(--mark);display:flex;align-items:center;justify-content:center;font-size:13px;margin-right:10px;background:#fff}
+.rxo .v{flex:1;min-width:0}
+.rxo.ok{border-color:var(--ok);background:#e3f3e8;box-shadow:0 0 0 2px var(--ok)}
+.rxo.ok .k{background:var(--ok);border-color:var(--ok);color:#fff}
+.rxo.ng{border-color:var(--ng);background:#fbe4df}
+.rxo.ng .k{background:var(--ng);border-color:var(--ng);color:#fff}
+.rxo.dim{opacity:.5}
+.rxo:disabled{color:var(--ink)}
+.rxshow{width:100%;padding:14px;font-size:16px}
+#rxBody .fb{margin-top:12px;font-size:15px}
+.rxans{background:#fff;border:1.5px solid var(--line);border-left:5px solid var(--green2);border-radius:10px;padding:10px 12px;margin-top:10px;font-size:14px;line-height:1.7}
+.rxans .fl,.rxli .fl,.rxri .fl{font-weight:700}
+.rxans .fl b,.rxli .fl b,.rxri .fl b{color:var(--green2);font-weight:800;white-space:nowrap}
+.eqx{font-size:15.5px;font-weight:800;margin-top:4px;overflow-wrap:anywhere;color:#14233d}
+.rxans .nt,.rxli .nt{font-size:12.5px;color:var(--sub);margin-top:4px;line-height:1.65}
+.rxself{margin-top:12px}
+.rxself .lb{font-size:12px;font-weight:800;color:var(--sub);margin-bottom:6px}
+.rxself .row{display:flex}
+.rxself .btn{padding:13px 4px;font-size:14.5px}
+.rxbar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:#fffaf2;border-top:3px solid var(--green);box-shadow:0 -6px 18px rgba(0,0,0,.1);padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+.rxbar .in{max-width:720px;margin:0 auto;display:flex}
+.rxbar .btn{padding:14px;font-size:17px;letter-spacing:.1em}
+.rxres{margin-top:16px;border-top:1.5px solid var(--line)}
+.rxri{display:flex;padding:10px 4px;border-bottom:1px solid var(--line);font-size:13.5px;line-height:1.6}
+.rxri .mk{width:28px;flex:none;font-size:18px;font-weight:900}
+.rxri .mk.o{color:var(--ok)}.rxri .mk.x{color:var(--ng)}
+.rxri .bd{flex:1;min-width:0}
+.rxri .ty{font-size:11px;color:var(--sub);font-weight:700}
+.rxri .eqx{font-size:14px}
+.rxli{background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:9px 11px;margin-bottom:7px;font-size:13.5px;line-height:1.65}
+.rxli.ng{border-color:#e9a99c;background:#fff8f6}
+.rxli .eqx{font-size:14.5px}
+.rxli .rt{float:right;font-size:11.5px;font-weight:800;color:var(--sub);margin-left:8px}
+.rxli .tag{margin:0 0 0 4px;vertical-align:1px}
+@media (min-width:900px){.rxw,.rxbar .in{max-width:860px}}
+@media (min-width:900px){.rxflow .nd{font-size:22px;padding:10px 16px}.rxflow .ar{font-size:16px}.rxask{font-size:16px}.rxo{font-size:18px;padding:14px 16px}.rxch.eq .rxo{font-size:17.5px}.rxans{font-size:15.5px}.eqx{font-size:17.5px}}
 </style>
 </head>
 <body>
@@ -449,6 +512,7 @@ table.dt a{color:var(--green2)}
       <div class="modes">
         <button class="mode main" id="mRandom"><div class="ic">🎯</div><h3>ランダム道場</h3><p>条件を決めてランダム出題。1問ごとに答え合わせ、連続正解でコンボボーナス。</p></button>
         <button class="mode quick" id="mQuick"><div class="ic">⚡</div><h3>ぱっと見道場</h3><p>計算のいらない問題だけを厳選してランダム出題。無機・有機の知識チェックに。<span id="quickN"></span></p></button>
+        <button class="mode rx" id="mRx"><div class="ic">⚗️</div><h3>反応式道場</h3><p>無機・有機の反応経路と化学反応式の知識チェック。生成物・試薬・反応式を4択で、書けるかは自己採点で。<span id="rxN"></span></p></button>
         <button class="mode" id="mYear"><div class="ic">📝</div><h3>本番演習</h3><p>1年分の無機・有機をタイマーつきで通し解き。採点は最後にまとめて。</p></button>
         <button class="mode" id="mPick"><div class="ic">🗂</div><h3>えらんで出題</h3><p>年度・大問・分野・タイプ（知識／考察／計算）で絞り、一覧から選んで解く。</p></button>
         <button class="mode" id="mWrong"><div class="ic">🔁</div><h3>復習モード</h3><p>最後に間違えた問題だけを出題。<span id="wrongN"></span></p></button>
@@ -520,6 +584,42 @@ table.dt a{color:var(--green2)}
   </div></div>
 </section>
 
+<!-- ================= 反応式道場（設定） ================= -->
+<section id="rx" class="hidden">
+  <div class="top"><div class="in"><button class="back" data-go="home">‹ もどる</button>
+    <div class="brand"><h1><small>反応式道場</small>反応経路・化学反応式</h1></div>
+    <div class="suDesc" style="color:#fff;font-weight:600">プリントの反応経路（無機・有機）はすべて収録。「＋α」は高校範囲でよく出る反応です。</div></div></div>
+  <div class="wrap" style="padding-bottom:110px">
+    <div class="sec"><h2>出題条件</h2>
+      <div class="panel">
+        <div class="lbl">無機</div><div class="chips" id="rxS0"></div>
+        <div class="lbl">有機</div><div class="chips" id="rxS1"></div>
+        <div class="lbl">理論（すべて＋α）<span id="rxS2n"></span></div><div class="chips" id="rxS2"></div>
+        <div class="lbl">範囲</div><div class="chips" id="rxEx"></div>
+        <div class="lbl">問題の形式（複数えらべる）</div><div class="chips" id="rxTy"></div><div class="tnote" id="rxTyNote" style="margin-top:8px"></div>
+        <div class="lbl">問題数</div><div class="chips" id="rxNum"></div>
+        <div class="lbl">優先</div><div class="chips" id="rxPri"></div>
+      </div>
+    </div>
+    <div class="sec"><h2>見て覚える</h2>
+      <div class="panel"><button class="btn" id="rxListB" style="width:100%;padding:12px">📖 反応の一覧を見る（反応式・ポイントつき）</button>
+        <div class="note" style="margin-top:8px">分野ごとにすべての反応と化学反応式を確認できます。まちがえた反応には印がつきます。</div></div>
+    </div>
+  </div>
+  <div class="startbar"><div class="in"><div class="cnt" id="rxCount"></div><button class="btn go" id="rxStart">スタート</button></div></div>
+</section>
+
+<!-- ================= 反応式道場（出題・結果） ================= -->
+<section id="rxq" class="hidden">
+  <div class="qbar"><div class="in">
+    <button class="x" id="rxQuit">‹ もどる</button>
+    <div class="prog"><div class="t"><span id="rxProgT">1 / 10</span><span id="rxModeT"></span></div><div class="bar"><i id="rxProg"></i></div></div>
+    <div class="combo" id="rxCombo"></div>
+  </div></div>
+  <div class="wrap rxw" id="rxBody"></div>
+  <div class="rxbar hidden" id="rxBar"><div class="in"><button class="btn" id="rxNext">次へ ›</button></div></div>
+</section>
+
 <!-- ================= RESULT ================= -->
 <section id="result" class="hidden">
   <div class="top"><div class="in"><div class="brand"><h1><small id="resMode">結果</small>おつかれさま！</h1></div></div></div>
@@ -547,6 +647,7 @@ table.dt a{color:var(--green2)}
     <div class="sec"><h2>タイプ別</h2><div class="panel" id="sType"></div></div>
     <div class="sec"><h2>年度別</h2><div class="panel" id="sYear"></div></div>
     <div class="sec"><h2>本番演習の記録</h2><div class="panel" id="sExam"></div></div>
+    <div class="sec"><h2>反応式道場（分野別）</h2><div class="panel" id="sRx"></div></div>
     <div class="sec"><button class="danger" id="sReset">記録をすべてリセット</button></div>
   </div>
 </section>
@@ -683,6 +784,8 @@ table.dt a{color:var(--green2)}
 <script src="questions/index.js"></script>
 <!-- 解説がある問の一覧（questions/kaisetsu/index.js）。なくても動く -->
 <script src="questions/kaisetsu/index.js"></script>
+<!-- 反応式道場の反応データ -->
+<script src="questions/hannou.js"></script>
 <script>
 /* =====================================================================
  * 共テ化学 無機・有機道場 ― ゲーム本体（共テ地理 過去問道場をもとに作成）
@@ -764,6 +867,8 @@ function load(){
   if(!d.f.offt)d.f.offt=[];          // ランダム道場：外したタイプ（0知識 1考察 2計算）
   if(d.f.qk!=="0"&&d.f.qk!=="01")d.f.qk="0";   // ぱっと見道場：0=知識だけ 01=考察もふくむ
   if(!d.pf.ts)d.pf.ts=[];            // えらんで出題：タイプ（空=すべて）
+  d.rx=d.rx||{};                     // 反応式道場：反応ごとの記録 {a,c,last}
+  if(!d.rf||!d.rf.off||!d.rf.ty||!d.rf.ty.length)d.rf={off:[],ex:1,ty:["p","r","e"],num:10,pri:"none"};   // 反応式道場の設定
   return d;
 }
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
@@ -771,8 +876,8 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 /* ---------- helpers ---------- */
 var VIEW="home";
 function show(id,mode){
-  ["home","setup","quiz","result","stats","notice","info","acct","settings"].forEach(function(s){$(s).classList.toggle("hidden",s!==id)});
-  window.scrollTo(0,0);if(id==="home")renderHome();
+  ["home","setup","quiz","result","stats","notice","info","acct","settings","rx","rxq"].forEach(function(s){$(s).classList.toggle("hidden",s!==id)});
+  window.scrollTo(0,0);if(id==="home")renderHome();if(id==="rx")rxSetup();
   if(mode!=="pop"){try{var st={v:id};if(mode==="replace"||id===VIEW)history.replaceState(st,"");else history.pushState(st,"");}catch(e){}}
   VIEW=id;
   if(id!=="quiz"&&typeof mmSet==="function")mmSet(false);
@@ -790,9 +895,10 @@ window.addEventListener("popstate",function(e){
   if(VIEW==="quiz")stopTimer();
   if(v==="result"){if(R&&R.back)R=R.back;if(!R||!R.ids||R.mode==="review")v="home";}
   else if(v==="quiz")v="home";
+  else if(v==="rxq")v="rx";
   show(v,"pop");
 });
-document.addEventListener("click",function(e){var t=e.target.closest("[data-go]");if(t){var g=t.getAttribute("data-go");if(g==="home"&&(VIEW==="setup"||VIEW==="stats"||VIEW==="notice"||VIEW==="info"||VIEW==="acct"||VIEW==="settings")&&history.length>1){history.back();return;}stopTimer();show(g);}});
+document.addEventListener("click",function(e){var t=e.target.closest("[data-go]");if(t){var g=t.getAttribute("data-go");if(g==="home"&&(VIEW==="setup"||VIEW==="stats"||VIEW==="notice"||VIEW==="info"||VIEW==="acct"||VIEW==="settings"||VIEW==="rx")&&history.length>1){history.back();return;}stopTimer();show(g);}});
 function circ(n){return n===10?"⓪":("①②③④⑤⑥⑦⑧⑨"[n-1]||String(n))}
 function ql(q){return q.t.indexOf(q.c)>=0?q.t:q.c+"｜"+q.t}
 function lvTag(q){var l=LV[q.lv];return l.ic+" "+l.t}
@@ -816,6 +922,7 @@ function renderHome(){
   $("stWrong").textContent=wrong;
   $("wrongN").textContent="（"+wrong+"問）";
   $("quickN").textContent="（知識 "+QDATA.filter(function(q){return q.lv===0}).length+"問 ／ 計算なし "+QDATA.filter(function(q){return q.lv<=1}).length+"問）";
+  $("rxN").textContent="（"+RXI.length+"反応）";
   updBadge();renderSync();
   $("starN").textContent="（"+Object.keys(S.star).filter(function(k){return BYID[k]}).length+"問）";
   var ys=PIDS.filter(function(x){return /^\d{4}$/.test(x)}).sort();
@@ -1631,6 +1738,276 @@ var toastT;
 function toast(m){var t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove("show")},1800);}
 
 
+/* =====================================================================
+ * ⚗️ 反応式道場（反応経路と化学反応式の知識チェック）
+ * 反応のデータは questions/hannou.js（window.HANNOU）。
+ * 形式：p=生成物を選ぶ / r=試薬・条件を選ぶ / e=反応式を選ぶ / w=書けるか（自己採点）
+ * 記録は S.rx[反応ID]={a:解答数,c:正解数,last:直近の○×}、設定は S.rf
+ * ===================================================================== */
+var HN=window.HANNOU||{sections:[],items:[]};
+var RXI=HN.items||[],RXB={},RXS={},RXG=["無機","有機","理論"];
+(HN.sections||[]).forEach(function(s){RXS[s.k]=s;});
+RXI.forEach(function(o){RXB[o.id]=o;});
+var RXTY=[{k:"p",t:"生成物",ic:"🧪",d:"反応物と試薬・条件から、できる物質を選ぶ"},
+  {k:"r",t:"試薬・条件",ic:"🔥",d:"A → B に必要な試薬・条件を選ぶ"},
+  {k:"e",t:"反応式",ic:"⚖️",d:"係数・生成物まで正しい化学反応式を選ぶ"},
+  {k:"w",t:"書けるか",ic:"✍️",d:"自分で書いてから答えを見て、○△×で自己採点"}];
+var RXTYB={};RXTY.forEach(function(t){RXTYB[t.k]=t});
+var RX=null;
+
+/* 化学式を見やすく：元素記号や ) ] のあとの数字は下付き、^ のあとは電荷（上付き） */
+function fm(s){
+  s=String(s==null?"":s);var o="",i=0,n=s.length;
+  while(i<n){
+    var c=s.charAt(i);
+    if(c==="^"){var m=s.slice(i+1).match(/^(\d*[+-])/);if(m){o+="<sup>"+m[1].replace("-","−")+"</sup>";i+=1+m[1].length;continue;}}
+    if(/\d/.test(c)&&i>0&&/[A-Za-z\)\]]/.test(s.charAt(i-1))){var j=i;while(j<n&&/\d/.test(s.charAt(j)))j++;o+="<sub>"+s.slice(i,j)+"</sub>";i=j;continue;}
+    o+=esc(c);i++;
+  }
+  return o;
+}
+function rxN(s){return String(s||"").replace(/[\s＋+]/g,"")}
+function rxGrp(o){return (RXS[o.s]||{}).g||""}
+function rxKind(o){return o.r==="炎色反応"?"flame":/合金|めっき/.test(o.r)?"alloy":"gen"}
+function rxTypes(o){var a=["p","r"];if(o.e){if(!o.p)a.push("e");a.push("w");}return a;}
+function rxOn(o){var f=S.rf;return f.off.indexOf(o.s)<0&&(f.ex||!o.x)&&rxTypes(o).some(function(t){return f.ty.indexOf(t)>=0});}
+function rxPool(){var p=RXI.filter(rxOn);if(S.rf.pri==="wrong")p=p.filter(function(o){var h=S.rx[o.id];return h&&!h.last});return p;}
+function rxWeak(o){var h=S.rx[o.id];if(!h)return 0.5;return (h.last?0:1)+(h.a-h.c)/(h.a+1);}
+
+/* ---------- まぎらわしい選択肢をつくる ---------- */
+function rxTop(c,n){
+  c.sort(function(a,b){return b.sc-a.sc});
+  var out=[],seen={};
+  c.forEach(function(x){var k=rxN(x.v);if(out.length<n&&!seen[k]){seen[k]=1;out.push(x.v);}});
+  return out;
+}
+function rxEl(f){var m=String(f).match(/[A-Z][a-z]?/);return m?m[0]:""}
+function hasEl(s,el){return !!el&&new RegExp(el+"(?![a-z])").test(s)}
+// 生成物：同じ物質の別の反応 → 同じ元素をふくむ物質 → 同じ分野 の順にまぜる（その条件で本当にできる物質は除く）
+function dP(it){
+  var bad={},g=rxGrp(it),kd=rxKind(it),el=g==="有機"?"":rxEl(it.f),c=[];
+  RXI.forEach(function(o){if(rxN(o.f)===rxN(it.f)&&rxN(o.r)===rxN(it.r))bad[rxN(o.t)]=1;});
+  RXI.forEach(function(o){
+    if(o===it||bad[rxN(o.t)]||rxKind(o)!==kd)return;
+    if(kd==="gen"&&rxGrp(o)!==g)return;
+    var sc=Math.random()*2;
+    if(rxN(o.f)===rxN(it.f))sc+=4;
+    if(hasEl(o.t,el))sc+=2;
+    if(o.s===it.s)sc+=1.5;
+    if(rxN(o.r)===rxN(it.r))sc+=1;
+    c.push({v:o.t,sc:sc});
+  });
+  return rxTop(c,3);
+}
+// 試薬に出てくる物質（「NaOH・NH3水」なら NaOH と NH3）。同じ物質をふくむ試薬は、まぎらわしいので選択肢にしない
+function rTok(r){
+  var m=String(r).match(/(熱濃|濃|希)?[A-Z][A-Za-z0-9()\[\]]*(\^\d*[+-])?/g)||[];
+  m=m.map(function(t){return t==="OH^-"?"NaOH":t});
+  return m.length?m:[String(r).replace(/（.*?）/g,"").replace(/[\s+＋]/g,"")];
+}
+function dR(it){
+  var tk=rTok(it.r),g=rxGrp(it),kd=rxKind(it),bad={},c=[];
+  RXI.forEach(function(o){if(rxN(o.f)===rxN(it.f)&&rxN(o.t)===rxN(it.t))bad[rxN(o.r)]=1;});
+  RXI.forEach(function(o){
+    if(o===it||bad[rxN(o.r)]||rxKind(o)!==kd||rxGrp(o)!==g)return;
+    if(rTok(o.r).some(function(t){return tk.indexOf(t)>=0}))return;
+    var sc=Math.random()*2;
+    if(rxN(o.f)===rxN(it.f))sc+=3;
+    if(o.s===it.s)sc+=1.5;
+    c.push({v:o.r,sc:sc});
+  });
+  return rxTop(c,3);
+}
+function eqParse(e){
+  var ar=/ ⇄ /.test(e)?"⇄":"→",sd=e.split(" "+ar+" ");
+  function trm(t){var x=t.match(/^(\d*)(.+)$/);return {c:x[1]?+x[1]:1,s:x[2]};}
+  return {ar:ar,L:sd[0].split(" + ").map(trm),R:(sd[1]||"").split(" + ").map(trm)};
+}
+function eqStr(q){function sd(a){return a.map(function(t){return (t.c>1?t.c:"")+t.s}).join(" + ")}return sd(q.L)+" "+q.ar+" "+sd(q.R);}
+function eqTweak(e){   // 係数を1〜2か所だけずらした式（つり合っていない）
+  var q=eqParse(e),all=q.L.concat(q.R),t=all[Math.floor(Math.random()*all.length)];
+  var d=[1,-1,2,1][Math.floor(Math.random()*4)];if(t.c+d<1)d=1;t.c+=d;
+  if(all.length>2&&Math.random()<0.35){var u=all[Math.floor(Math.random()*all.length)];if(u!==t)u.c+=(u.c>1&&Math.random()<0.5)?-1:1;}
+  return eqStr(q);
+}
+// 反応式：①よくある間違い（データの ng）②同じ反応物で条件ちがいの式（希硝酸↔濃硝酸 など）③係数ちがい
+function dE(it){
+  var out=[],seen={};seen[rxN(it.e)]=1;
+  function add(s){var k=rxN(s);if(!s||seen[k]||out.length>=3)return;seen[k]=1;out.push(s);}
+  shuffle((it.ng||[]).slice()).slice(0,2).forEach(add);
+  var myL=eqParse(it.e).L.map(function(t){return t.s});
+  shuffle(RXI.filter(function(o){
+    if(o===it||!o.e||o.p)return false;
+    var L=eqParse(o.e).L.map(function(t){return t.s}),k=L.filter(function(s){return myL.indexOf(s)>=0}).length;
+    return k>=2||(k===L.length&&k===myL.length);
+  })).slice(0,1).forEach(function(o){add(o.e)});
+  for(var k=0;k<60&&out.length<3;k++)add(eqTweak(it.e));
+  return out;
+}
+function rxMake(it){
+  var tys=shuffle(rxTypes(it).filter(function(t){return S.rf.ty.indexOf(t)>=0}));
+  var q=rxMake1(it,tys),h=S.rx[it.id];q.prev=!!(h&&!h.last);return q;   // 前回×かどうかは出題した時点で決める
+}
+function rxMake1(it,tys){
+  for(var i=0;i<tys.length;i++){
+    var ty=tys[i];
+    if(ty==="w")return {id:it.id,ty:"w"};
+    var ds=ty==="p"?dP(it):ty==="r"?dR(it):dE(it);
+    if(ds.length<3)continue;
+    var right=ty==="p"?it.t:ty==="r"?it.r:it.e,opts=shuffle(ds.concat([right]));
+    return {id:it.id,ty:ty,opts:opts,ans:opts.indexOf(right)};
+  }
+  var d=dP(it),o=shuffle(d.concat([it.t]));
+  return {id:it.id,ty:"p",opts:o,ans:o.indexOf(it.t)};
+}
+
+/* ---------- 設定画面 ---------- */
+function rxSetup(){
+  var f=S.rf;
+  RXG.forEach(function(g,gi){
+    var el=$("rxS"+gi),secs=HN.sections.filter(function(s){return s.g===g});
+    el.innerHTML="";
+    var live=secs.filter(function(s){return RXI.some(function(o){return o.s===s.k&&(f.ex||!o.x)})});
+    var all=live.length&&live.every(function(s){return f.off.indexOf(s.k)<0});
+    var b=document.createElement("button");b.className="chip gall"+(all?" on":"");b.textContent=all?"✓ "+g+"すべて":g+"すべて";
+    b.onclick=function(){secs.forEach(function(s){var i=f.off.indexOf(s.k);if(all){if(i<0)f.off.push(s.k);}else if(i>=0)f.off.splice(i,1);});save();rxSetup();};
+    el.appendChild(b);
+    secs.forEach(function(s){
+      var n=RXI.filter(function(o){return o.s===s.k&&(f.ex||!o.x)}).length;
+      var c=document.createElement("button");c.className="chip"+(n&&f.off.indexOf(s.k)<0?" on":"");
+      c.innerHTML=esc(s.t)+' <small class="cn">'+n+"</small>";c.disabled=!n;if(!n)c.style.opacity=".4";
+      c.onclick=function(){var i=f.off.indexOf(s.k);if(i>=0)f.off.splice(i,1);else f.off.push(s.k);save();rxSetup();};
+      el.appendChild(c);
+    });
+  });
+  $("rxS2n").textContent=f.ex?"":"（「＋αもふくめる」にすると出題されます）";
+  function grp(el,items,isOn,tap){
+    el.innerHTML="";
+    items.forEach(function(it){var b=document.createElement("button");b.className="chip"+(isOn(it[0])?" on":"");b.textContent=it[1];b.onclick=function(){tap(it[0]);save();rxSetup();};el.appendChild(b);});
+  }
+  grp($("rxEx"),[[1,"＋α（よく出る反応）もふくめる"],[0,"プリントの反応だけ"]],function(v){return f.ex===v},function(v){f.ex=v});
+  grp($("rxTy"),RXTY.map(function(t){return [t.k,t.ic+" "+t.t]}),function(v){return f.ty.indexOf(v)>=0},function(v){var i=f.ty.indexOf(v);if(i>=0){if(f.ty.length>1)f.ty.splice(i,1);}else f.ty.push(v);});
+  $("rxTyNote").innerHTML=RXTY.map(function(t){return t.ic+" "+t.t+"… "+t.d}).join("<br>")+"<br>選んだ形式の中から、1問ごとにランダムで出ます。";
+  grp($("rxNum"),[[10,"10問"],[20,"20問"],[30,"30問"],[50,"50問"],["all","全部"]],function(v){return f.num===v},function(v){f.num=v});
+  grp($("rxPri"),[["none","ランダム"],["weak","苦手を優先"],["new","まだ解いていない反応を優先"],["wrong","前回まちがえた反応だけ"]],function(v){return f.pri===v},function(v){f.pri=v});
+  var p=rxPool(),n=f.num==="all"?p.length:Math.min(f.num,p.length);
+  $("rxCount").innerHTML=p.length?"出題できる反応 "+p.length+" 個<br>→ "+n+" 問出題":(f.pri==="wrong"?"前回まちがえた反応はありません":"条件に合う反応がありません");
+  $("rxStart").disabled=!p.length;
+}
+$("mRx").onclick=function(){show("rx")};
+$("rxListB").onclick=function(){openRxList()};
+$("rxStart").onclick=function(){
+  var p=rxPool(),f=S.rf;if(!p.length)return;
+  if(f.pri==="weak")p=shuffle(p).sort(function(a,b){return rxWeak(b)-rxWeak(a)});
+  else if(f.pri==="new")p=shuffle(p).sort(function(a,b){return (S.rx[a.id]?1:0)-(S.rx[b.id]?1:0)});
+  else shuffle(p);
+  rxBegin(shuffle(p.slice(0,f.num==="all"?p.length:f.num)),"反応式道場");
+};
+function rxBegin(list,label){
+  if(!list.length){toast("出題できる反応がありません");return;}
+  RX={qs:list.map(rxMake),i:0,res:[],combo:0,maxCombo:0,xp:0,label:label,done:false};
+  show("rxq");rxCombo();rxRender();
+}
+
+/* ---------- 出題画面 ---------- */
+function rxFlow(it,ty){
+  var mid=ty==="r"?'<span class="q">？</span>':"<span>"+fm(it.r)+"</span>";
+  return '<div class="rxflow"><div class="nd">'+fm(it.f)+'</div><div class="ar">'+mid+'<i></i></div>'+
+    ((ty==="p"||ty==="e")?'<div class="nd q">？</div>':'<div class="nd">'+fm(it.t)+"</div>")+"</div>";
+}
+function rxAnsBox(it){
+  return '<div class="rxans"><div class="fl">'+fm(it.f)+' <b>— '+fm(it.r)+' →</b> '+fm(it.t)+"</div>"+
+    (it.e?'<div class="eqx">'+fm(it.e)+"</div>":"")+(it.n?'<div class="nt">💡 '+fm(it.n)+"</div>":"")+"</div>";
+}
+function rxRender(){
+  var q=RX.qs[RX.i],it=RXB[q.id],n=RX.qs.length,r=RX.res[RX.i],done=r!=null,T=RXTYB[q.ty],sec=RXS[it.s]||{},hst=S.rx[it.id];
+  $("rxProgT").textContent=(RX.i+1)+" / "+n;$("rxProg").style.width=((RX.i+(done?1:0))/n*100)+"%";$("rxModeT").textContent=RX.label;
+  var ask={p:"この反応でできる物質は？",r:"この変化に必要な試薬・条件は？",e:"この反応の化学反応式として正しいものは？",w:"この反応の化学反応式を書いてみよう"}[q.ty];
+  var h='<div class="rxtags"><span class="tag cat">'+esc(sec.t||"")+'</span><span class="tag rxt">'+T.ic+" "+T.t+"</span>"+(it.x?'<span class="tag rxx">＋α</span>':"")+(q.prev?'<span class="tag seen">前回×</span>':"")+"</div>";
+  h+='<div class="rxcard"><div class="rxask">'+ask+"</div>"+rxFlow(it,q.ty)+(q.ty==="w"&&!q.shown?'<div class="rxhint">紙やメモに書いてから「答えを見る」を押そう</div>':"")+"</div>";
+  if(q.ty!=="w"){
+    h+='<div class="rxch'+(q.ty==="e"?" eq":"")+'">'+q.opts.map(function(o,k){
+      var c="rxo";if(done){c+=k===q.ans?" ok":k===q.pick?" ng":" dim";}
+      return '<button class="'+c+'" data-rxo="'+k+'"'+(done?" disabled":"")+'><span class="k">'+(k+1)+'</span><span class="v">'+fm(o)+"</span></button>";
+    }).join("")+"</div>";
+  }else if(!q.shown){
+    h+='<div class="rxch"><button class="btn rxshow" id="rxShow">答えを見る</button></div>';
+  }
+  if(q.ty!=="w"&&done){
+    h+='<div class="fb '+(r?"ok":"ng")+'"><span class="big">'+(r?"○":"×")+"</span>"+(r?"正解！":"正解は "+(q.ans+1)+" 番")+(q.gain?'<span class="gain">+'+q.gain+" XP</span>":"")+"</div>"+rxAnsBox(it);
+  }
+  if(q.ty==="w"&&q.shown){
+    h+=rxAnsBox(it);
+    if(!done)h+='<div class="rxself"><div class="lb">自己採点</div><div class="row"><button class="btn" data-rxw="2" style="background:var(--ok)">○ 書けた</button><button class="btn" data-rxw="1" style="background:var(--gold)">△ あやしい</button><button class="btn" data-rxw="0" style="background:var(--ng)">× 書けなかった</button></div></div>';
+    else h+='<div class="fb '+(r?"ok":"ng")+'"><span class="big">'+["×","△","○"][q.self]+"</span>"+(r?"書けた！":"あとで復習（「前回まちがえた反応だけ」で出せます）")+(q.gain?'<span class="gain">+'+q.gain+" XP</span>":"")+"</div>";
+  }
+  $("rxBody").innerHTML=h;
+  $("rxBar").classList.toggle("hidden",!done);
+  $("rxNext").textContent=RX.i<n-1?"次へ ›":"結果を見る";
+  Array.prototype.forEach.call(document.querySelectorAll("[data-rxo]"),function(b){b.onclick=function(){rxAnswer(+b.getAttribute("data-rxo"))}});
+  Array.prototype.forEach.call(document.querySelectorAll("[data-rxw]"),function(b){b.onclick=function(){var v=+b.getAttribute("data-rxw");q.self=v;rxRecord(q,v===2)}});
+  if($("rxShow"))$("rxShow").onclick=function(){q.shown=true;rxRender();};
+  if(done&&q.ty!=="w"){var fb=document.querySelector("#rxBody .fb");if(fb&&fb.getBoundingClientRect().top>window.innerHeight-140)fb.scrollIntoView({block:"center",behavior:"smooth"});}
+}
+function rxAnswer(k){var q=RX.qs[RX.i];if(RX.res[RX.i]!=null)return;q.pick=k;rxRecord(q,k===q.ans);}
+function rxRecord(q,ok){
+  var h=S.rx[q.id]||{a:0,c:0,last:false};h.a++;if(ok)h.c++;h.last=ok;S.rx[q.id]=h;
+  RX.res[RX.i]=ok;var g=0;
+  if(q.ty==="w"){if(ok)g=3;}   // 自己採点はコンボなし
+  else if(ok){RX.combo++;RX.maxCombo=Math.max(RX.maxCombo,RX.combo);g=5+Math.min(RX.combo-1,10);}
+  else RX.combo=0;
+  q.gain=g;if(g){RX.xp+=g;rollWeek();S.xp+=g;}
+  save();if(q.ty!=="w")pop(ok);rxCombo();rxRender();syncSoon();
+}
+function rxCombo(){var c=$("rxCombo");c.textContent=RX&&RX.combo>=2?"🔥 "+RX.combo+"コンボ":"";c.classList.toggle("hot",!!RX&&RX.combo>=5);}
+function rxNext(){if(!RX||RX.res[RX.i]==null)return;if(RX.i<RX.qs.length-1){RX.i++;rxRender();window.scrollTo(0,0);}else rxFinish();}
+$("rxNext").onclick=rxNext;
+function rxFinish(){
+  RX.done=true;$("rxBar").classList.add("hidden");$("rxProg").style.width="100%";
+  var n=RX.qs.length,s=RX.res.filter(Boolean).length,rate=s/n;
+  var h='<div class="score"><div class="big">'+s+"<small>/"+n+'</small></div><div class="sub">正答率 '+Math.round(rate*100)+"%　・　+"+RX.xp+" XP"+(RX.maxCombo?"　・　最大 "+RX.maxCombo+" コンボ":"")+'</div><div class="hanko">'+(rate>=0.9?"秀":rate>=0.75?"優":rate>=0.6?"良":rate>=0.4?"可":"再挑戦")+"</div></div>";
+  h+='<div class="actions" style="margin-top:18px"><button class="btn ghost" data-go="home">ホーム</button><button class="btn" id="rxRetry"'+(s===n?" disabled":"")+'>まちがえた反応をもう一度</button></div>';
+  h+='<div class="actions" style="margin-top:8px"><button class="btn" id="rxAgain" style="background:var(--green2)">同じ条件で新しく出題</button></div>';
+  h+='<div class="rxres">'+RX.qs.map(function(q,k){var it=RXB[q.id],ok=RX.res[k];
+    return '<div class="rxri"><span class="mk '+(ok?"o":"x")+'">'+(q.ty==="w"?["×","△","○"][q.self]:(ok?"○":"×"))+'</span><div class="bd"><div class="ty">'+RXTYB[q.ty].ic+" "+RXTYB[q.ty].t+"・"+esc((RXS[it.s]||{}).t||"")+'</div><div class="fl">'+fm(it.f)+' <b>— '+fm(it.r)+' →</b> '+fm(it.t)+"</div>"+(it.e?'<div class="eqx">'+fm(it.e)+"</div>":"")+"</div></div>";}).join("")+"</div>";
+  $("rxBody").innerHTML=h;window.scrollTo(0,0);
+  var wrong=RX.qs.filter(function(q,k){return !RX.res[k]}).map(function(q){return RXB[q.id]});
+  $("rxRetry").onclick=function(){rxBegin(shuffle(wrong),"まちがい直し")};
+  $("rxAgain").onclick=function(){$("rxStart").onclick()};
+  syncSoon(true);
+}
+$("rxQuit").onclick=function(){
+  if(RX&&!RX.done&&RX.res.length&&!window.confirm("中断してもどりますか？（解いた分の記録は残ります）"))return;
+  if(history.state&&history.state.v==="rxq"&&history.length>1)history.back();else show("rx");
+  syncSoon(true);
+};
+document.addEventListener("keydown",function(e){
+  if(VIEW!=="rxq"||!RX||RX.done||OV.open)return;
+  var q=RX.qs[RX.i],done=RX.res[RX.i]!=null;
+  if(!done&&q.ty!=="w"&&/^[1-4]$/.test(e.key)&&+e.key<=q.opts.length){rxAnswer(+e.key-1);}
+  else if(done&&(e.key==="Enter"||e.key===" ")){e.preventDefault();rxNext();}
+});
+
+/* ---------- 反応の一覧（チェック表） ---------- */
+function openRxList(){
+  var h='<div class="note" style="margin-bottom:10px">プリントの反応経路（無機・有機）と、＋α（高校範囲でよく出る反応）の一覧です。右の数字は反応式道場での記録（正解数/解答数、×は直近でまちがえた反応）。</div>'+
+    '<div class="chips" style="margin:-4px -4px 6px">'+HN.sections.map(function(s){return '<button class="chip" data-rxj="'+s.k+'">'+esc(s.t)+"</button>"}).join("")+"</div>";
+  HN.sections.forEach(function(s){
+    var its=RXI.filter(function(o){return o.s===s.k});if(!its.length)return;
+    h+='<h3 id="rxj-'+s.k+'">'+esc(s.t)+' <small style="color:var(--sub);letter-spacing:0">'+esc(s.g)+"・"+its.length+"</small></h3>";
+    its.forEach(function(o){var r=S.rx[o.id];
+      h+='<div class="rxli'+(r&&!r.last?" ng":"")+'"><div class="fl">'+fm(o.f)+' <b>— '+fm(o.r)+' →</b> '+fm(o.t)+(o.x?' <span class="tag rxx">＋α</span>':"")+(r?'<span class="rt">'+(r.last?"○":"×")+" "+r.c+"/"+r.a+"</span>":"")+"</div>"+
+        (o.e?'<div class="eqx">'+fm(o.e)+"</div>":"")+(o.n?'<div class="nt">'+fm(o.n)+"</div>":"")+"</div>";
+    });
+  });
+  $("pkT").textContent="反応の一覧（"+RXI.length+"）";$("pkBody").innerHTML=h;
+  $("pkOv").classList.remove("hidden");$("pkOv").scrollTop=0;document.body.style.overflow="hidden";
+  OV.open=true;try{history.pushState({v:VIEW,ov:1},"")}catch(e){}
+  Array.prototype.forEach.call(document.querySelectorAll("[data-rxj]"),function(b){b.onclick=function(){
+    var t=$("rxj-"+b.getAttribute("data-rxj")),ov=$("pkOv");if(t)ov.scrollTop=t.offsetTop-ov.querySelector(".ph").offsetHeight-8;}});
+}
+
+
 /* ---------- お知らせ ---------- */
 var NKEY="kyoute-kagaku-dojo-notice-v1";
 var NT={list:[],t:0,st:""},NNEW={};
@@ -1726,6 +2103,7 @@ function renderInfo(){
    "<dt>ランク</dt><dd>XPの合計で上がります。<table class=\"rk\">"+rk+"</table></dd>"+
    "<dt>結果画面の印</dt><dd>正答率90%以上「秀」／75%以上「優」／60%以上「良」／40%以上「可」／それ未満「再挑戦」。</dd>"+
    "<dt>タイマー</dt><dd>ランダム道場など：1問ごとの経過時間（2分を超えると赤）。答え合わせをすると止まります。<br>本番演習：制限時間（通常60分）の残り時間。残り5分を切ると赤。「採点する」を押すと止まります。時間切れになっても自動では終わりません。</dd>"+
+   "<dt>⚗️ 反応式道場</dt><dd>生成物・試薬・反応式の4択は、正解で5XP。連続正解で1ずつ増え（2コンボ目6XP…）、11コンボ以上は1問15XPです。「書けるか」の自己採点は○で3XP（コンボなし）、△と×は「前回まちがえた反応」になります。反応式道場のコンボは、ホームの最大コンボには数えません。</dd>"+
    "<dt>最大コンボ</dt><dd>これまでで一番長く続いた連続正解の数です（1問ずつのモードのみ）。</dd></dl>";
   $("iPacks").innerHTML=PACKS.map(function(p){
     return '<div class="pkc"><b>'+esc(p.name+" "+p.label)+'</b><div class="pm">'+esc((p.exam||"")+" ・ "+p.count+"問 ・ 制限時間 "+(p.minutes||60)+"分")+(p.note?"<br>"+esc(p.note):"")+'</div><button data-pk="'+esc(p.id)+'">詳細を表示</button></div>';
@@ -1782,6 +2160,7 @@ function mergeIn(p){
   L.xp=Math.max(L.xp||0,r.xp||0);L.best=Math.max(L.best||0,r.best||0);
   L.wk={k:wk,b:Math.max(0,L.xp-Math.max(lW,rW))};
   Object.keys(r.star||{}).forEach(function(k){L.star[k]=1});
+  L.rx=L.rx||{};Object.keys(r.rx||{}).forEach(function(k){var a=r.rx[k],b=L.rx[k];if(a&&(!b||(a.a||0)>(b.a||0)))L.rx[k]=a;});
   var seen={};L.exams.forEach(function(e){seen[e.d+"|"+e.y]=1});
   (r.exams||[]).forEach(function(e){if(!seen[e.d+"|"+e.y])L.exams.push(e)});
   L.exams.sort(function(a,b){return a.d-b.d});
@@ -2053,6 +2432,7 @@ function renderStats(){
   $("sCat").innerHTML=CATS.map(function(c){return srow(c,agg(function(q){return q.c===c}))}).join("");
   $("sType").innerHTML=LV.map(function(l){return srow(l.ic+" "+l.t,agg(function(q){return q.lv===l.k}))}).join("");
   $("sYear").innerHTML=PACKS.map(function(p){return srow(p.name,agg(function(q){return q.y===p.id}))}).join("");
+  $("sRx").innerHTML=HN.sections.map(function(s){var a=0,c=0,n=0,tot=0;RXI.forEach(function(o){if(o.s!==s.k)return;tot++;var h=S.rx[o.id];if(h){n++;a+=h.a;c+=h.c;}});return tot?srow(s.t,{a:a,c:c,n:n,tot:tot}).replace("問</span>","反応</span>"):"";}).join("");
   $("sExam").innerHTML=S.exams.length?S.exams.slice().reverse().slice(0,12).map(function(e){var d=new Date(e.d),p=PK[String(e.y)];return '<div class="srow"><span class="nm">'+esc(p?p.name:e.y)+'</span><span style="flex:1">'+e.s+" / "+e.n+'問</span><span class="pc">'+fmt(e.t)+"　"+(d.getMonth()+1)+"/"+d.getDate()+"</span></div>"}).join(""):'<div class="note">まだ記録がありません。</div>';
 }
 $("sReset").onclick=function(){if(window.confirm("成績・XP・ブックマークをすべて消去します。よろしいですか？")){
@@ -2136,7 +2516,7 @@ if("serviceWorker" in navigator&&/^https?:/.test(location.protocol)){
   navigator.serviceWorker.register("sw.js").then(function(){return navigator.serviceWorker.ready}).then(function(reg){
     // 問題パック（問題の情報）と問題画像をぜんぶ端末に保存しておく（オフライン用）。
     // 起動直後の読み込みをじゃましないよう、少し待ってから裏で少しずつ保存する
-    var urls=(window.QUESTION_PACKS||[]).map(function(f){return "questions/"+f}).concat(["questions/kaisetsu/index.js"]).concat(Object.keys(window.KAISETSU||{}).map(function(y){return "questions/kaisetsu/"+y+".js"}));
+    var urls=(window.QUESTION_PACKS||[]).map(function(f){return "questions/"+f}).concat(["questions/kaisetsu/index.js","questions/hannou.js"]).concat(Object.keys(window.KAISETSU||{}).map(function(y){return "questions/kaisetsu/"+y+".js"}));
     QDATA.forEach(function(q){if(PK[q.y].img)urls.push(qsrc(q));});
     setTimeout(function(){if(reg.active)reg.active.postMessage({type:"cacheAll",urls:urls});},5000);
   }).catch(function(){});

@@ -6,7 +6,7 @@
  */
 var VERSION = "v1";
 var CACHE = "kyoute-kagaku-" + VERSION;
-var CORE = ["./", "index.html", "manifest.json", "questions/index.js",
+var CORE = ["./", "index.html", "manifest.json", "questions/index.js", "questions/hannou.js",
   "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
 
 self.addEventListener("install", function (e) {
