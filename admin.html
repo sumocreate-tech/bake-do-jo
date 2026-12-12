@@ -73,6 +73,15 @@
   .fb pre{white-space:pre-wrap;word-break:break-all;font-family:inherit;font-size:12.5px;background:#f4efe2;border-radius:6px;padding:8px;margin:6px 0 0}
   .fb .ft{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
   .empty{font-size:13px;color:var(--sub);margin-top:12px}
+  /* 取り込み */
+  details.card>summary{cursor:pointer;font-weight:800;color:var(--pri);font-size:15px}
+  .imp p{font-size:13px;color:var(--sub);margin:8px 0}
+  .imp ol{font-size:13px;color:var(--sub);margin:6px 0;padding-left:20px}
+  .imp input[type=file]{width:100%;margin-top:6px;font-size:14px}
+  .imp table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
+  .imp th,.imp td{border:1px solid var(--line);padding:5px 4px;text-align:center;white-space:nowrap;font-size:12.5px}
+  .imp th{background:#f4efe2}
+  .imp .warn{font-size:12.5px;color:var(--ng);font-weight:700;margin-top:6px;white-space:pre-wrap}
 </style>
 </head>
 <body>
@@ -111,6 +120,21 @@
         <input type="search" id="fQ" placeholder="🔍 キーワードで絞り込み（問題ID・メモ・本文）" style="margin-top:6px">
         <div class="srcst" id="srcSt"></div>
       </div>
+      <details class="card imp" id="impBox">
+        <summary>📥 Googleフォームの回答を取り込む</summary>
+        <ol>
+          <li>Google フォームの「回答」タブ →「︙」→「回答をダウンロード（.csv）」</li>
+          <li>下で CSV（zip なら中の .csv）を選ぶ → 中身を確認して「取り込む」</li>
+        </ol>
+        <p>どちらの道場の報告かは【ページ】の URL で自動で振り分けて、それぞれの道場に入れます。同じ報告は二重に入りません（何回取り込んでも平気）。</p>
+        <input type="file" id="impFile" accept=".csv,text/csv">
+        <label>URL で道場が分からない報告の入れ先</label>
+        <select id="impDef"></select>
+        <label class="chk"><input type="checkbox" id="impDone"> 取り込んだものを「対応済み」にする（もう見終わった古い報告のとき）</label>
+        <div id="impPrev"></div>
+        <div class="row"><button class="btn ok" id="impGo" disabled>取り込む</button></div>
+        <div class="msg" id="impMsg"></div>
+      </details>
       <div id="fbList"><div class="empty">読み込み中…</div></div>
     </div>
 
@@ -292,6 +316,138 @@ async function fbAct(act, x, btn) {
     renderFeedback();
   } catch (e) { alert("通信できませんでした。"); btn.disabled = false; }
 }
+/* ---------- Google フォームの回答（CSV）の取り込み ---------- */
+function parseCSV(t) {
+  t = String(t).replace(/^﻿/, "");
+  const rows = []; let row = [], f = "", q = false;
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i];
+    if (q) {
+      if (c === '"') { if (t[i + 1] === '"') { f += '"'; i++; } else q = false; }
+      else f += c;
+    } else if (c === '"') q = true;
+    else if (c === ",") { row.push(f); f = ""; }
+    else if (c === "\n" || c === "\r") {
+      if (c === "\r" && t[i + 1] === "\n") i++;
+      row.push(f); rows.push(row); row = []; f = "";
+    } else f += c;
+  }
+  if (f !== "" || row.length) { row.push(f); rows.push(row); }
+  return rows.filter(r => r.some(v => v.trim() !== ""));
+}
+/* フォームのタイムスタンプ（日本時間）→ ISO */
+function parseTs(v) {
+  v = String(v || "").trim();
+  let m = v.match(/^(\d{4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})[ T]+(\d{1,2}):(\d{2})(?::(\d{2}))?/);
+  let y, mo, d;
+  if (m) { y = +m[1]; mo = +m[2]; d = +m[3]; }
+  else if ((m = v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})\s+(\d{1,2}):(\d{2})(?::(\d{2}))?/))) {
+    y = +m[3]; mo = +m[1]; d = +m[2]; m = [m[0], 0, 0, 0, m[4], m[5], m[6]];
+  } else { const x = new Date(v); return isNaN(x) ? "" : x.toISOString(); }
+  const ms = Date.UTC(y, mo - 1, d, +m[4], +m[5], +(m[6] || 0)) - 9 * 3600 * 1000;
+  return isNaN(ms) ? "" : new Date(ms).toISOString();
+}
+/* 報告の本文（【見出し】の行）を読み分ける */
+function parseReport(body, def) {
+  const sec = {}; let cur = null;
+  String(body).replace(/\r\n?/g, "\n").split("\n").forEach(l => {
+    const m = l.match(/^【([^】]+)】(.*)$/);
+    if (m) { cur = m[1]; sec[cur] = (sec[cur] != null ? sec[cur] + "\n" : "") + m[2]; }
+    else if (cur) sec[cur] += "\n" + l;
+  });
+  const g = k => (sec[k] || "").trim();
+  const page = g("ページ");
+  let site = /chiri/i.test(page) ? "chiri" : /bake|kagaku/i.test(page) ? "kagaku" : sec["反応式道場"] != null ? "kagaku" : "";
+  const checks = g("内容") === "（未選択）" ? "" : g("内容");
+  let kind, ref = "", title;
+  if (sec["反応式道場"] != null) {
+    kind = "mistake";
+    const id = g("反応式道場").match(/（ID\s*([^）]+)）/); if (id) ref = "rx:" + id[1].trim();
+    title = "反応式道場　" + g("反応式道場").replace(/（ID[^）]*）/, "").trim() + (sec["反応"] != null ? "　" + g("反応") : "");
+  } else if (sec["問題"] != null) {
+    kind = "mistake";
+    const id = g("ID").match(/^([^（\s]+)/); if (id) ref = id[1];
+    title = g("問題");
+  } else {
+    kind = /動かない/.test(checks) ? "bug" : "feedback";
+    title = "ご意見・不具合";
+  }
+  const hasSec = Object.keys(sec).length > 0;
+  return {
+    site: site || def, guessed: !site, kind, ref, title: hasSec ? title : "ご意見（フォーム）",
+    checks, memo: hasSec ? g("メモ") : String(body).trim(), body: String(body).trim(),
+    page, ua: g("端末")
+  };
+}
+let IMP = [];
+$("impDef").innerHTML = SITES.map(s => `<option value="${s.id}"${s.id === HERE ? " selected" : ""}>${esc(s.name)}</option>`).join("");
+function impPreview() {
+  const def = $("impDef").value;
+  IMP.forEach(x => { if (x.guessed) x.site = def; });
+  const ok = IMP.filter(x => !x.err);
+  const ng = IMP.filter(x => x.err);
+  const n = (s, k) => ok.filter(x => x.site === s && (!k || x.kind === k)).length;
+  let h = `<table><tr><th></th>${Object.keys(KINDS).map(k => `<th>${KINDS[k]}</th>`).join("")}<th>計</th></tr>` +
+    SITES.map(s => `<tr><th>${esc(s.name)}</th>${Object.keys(KINDS).map(k => `<td>${n(s.id, k)}</td>`).join("")}<td><b>${n(s.id)}</b></td></tr>`).join("") + "</table>";
+  const gs = ok.filter(x => x.guessed).length;
+  if (gs) h += `<p>※ URL で分からなかった ${gs} 件は「${esc((SITES.find(s => s.id === def) || {}).name)}」に入れます。</p>`;
+  if (ng.length) h += `<div class="warn">読めなかった行 ${ng.length} 件（取り込みません）：\n` + ng.slice(0, 5).map(x => `・${x.line}行目：${x.err}`).join("\n") + (ng.length > 5 ? "\n…" : "") + "</div>";
+  $("impPrev").innerHTML = h;
+  $("impGo").disabled = !ok.length;
+  $("impGo").textContent = ok.length ? `${ok.length} 件を取り込む` : "取り込む";
+}
+$("impDef").onchange = () => { if (IMP.length) impPreview(); };
+$("impFile").onchange = async () => {
+  const f = $("impFile").files[0]; IMP = []; $("impMsg").textContent = ""; $("impPrev").innerHTML = ""; $("impGo").disabled = true;
+  if (!f) return;
+  let rows;
+  try { rows = parseCSV(await f.text()); } catch (e) { rows = []; }
+  if (rows.length < 2) { $("impMsg").className = "msg er"; $("impMsg").textContent = "CSV を読めませんでした（回答が0件か、CSV ではないファイルかも）。"; return; }
+  const head = rows[0], data = rows.slice(1);
+  let ti = head.findIndex(h => /タイムスタンプ|timestamp/i.test(h)); if (ti < 0) ti = 0;
+  // 本文の列：【 】の入った値がいちばん多い列（なければ一番長い列）
+  let bi = -1, best = -1;
+  head.forEach((h, j) => {
+    if (j === ti) return;
+    const sc = data.reduce((a, r) => a + (/【[^】]+】/.test(r[j] || "") ? 1000 : 0) + Math.min((r[j] || "").length, 999), 0);
+    if (sc > best) { best = sc; bi = j; }
+  });
+  const def = $("impDef").value;
+  IMP = data.map((r, i) => {
+    const at = parseTs(r[ti]), body = (r[bi] || "").trim();
+    if (!body) return { err: "本文が空", line: i + 2 };
+    if (!at) return { err: "日時が読めない（" + (r[ti] || "空") + "）", line: i + 2 };
+    return Object.assign(parseReport(body, def), { created_at: at, line: i + 2 });
+  });
+  impPreview();
+};
+$("impGo").onclick = async () => {
+  const ok = IMP.filter(x => !x.err); if (!ok.length) return;
+  const st = $("impDone").checked ? "done" : "new";
+  $("impGo").disabled = true; $("impMsg").className = "msg"; $("impMsg").textContent = "取り込み中…";
+  const res = []; let er = "";
+  for (const s of SITES) {
+    const rows = ok.filter(x => x.site === s.id).map(x => ({
+      site: x.site, kind: x.kind, ref: x.ref, title: x.title, checks: x.checks, memo: x.memo,
+      body: x.body, page: x.page, ua: x.ua, created_at: x.created_at, status: st }));
+    if (!rows.length) continue;
+    let a = 0, k = 0;
+    try {
+      for (let i = 0; i < rows.length; i += 100) {
+        $("impMsg").textContent = `取り込み中…（${s.name} ${Math.min(i + 100, rows.length)}/${rows.length}）`;
+        const r = await apiPost({ a: "feedback_import", pass: PASS, rows: rows.slice(i, i + 100) }, s.api);
+        if (!r.ok) throw new Error(r.err === "auth" ? "パスワードが違う" : r.err === "nopass" ? "ADMIN_PASS 未設定" : "API が古い・エラー");
+        a += r.added || 0; k += (r.skipped || 0) + (r.bad || 0);
+      }
+      res.push(`${s.name}：${a}件 追加` + (k ? `（${k}件は取り込み済みのため飛ばしました）` : ""));
+    } catch (e) { er += `${s.name}：⚠ ${e.message || "通信できませんでした"}（${a}件まで追加済み）\n`; }
+  }
+  $("impMsg").className = "msg " + (er ? "er" : "ok");
+  $("impMsg").style.whiteSpace = "pre-wrap";
+  $("impMsg").textContent = (er + res.join("\n")).trim();
+  $("impGo").disabled = false;
+  loadFeedback();
+};
 $("fbReload").onclick = loadFeedback;
 $("fSort").onchange = () => { F.sort = $("fSort").value; saveF(); renderFeedback(); };
 $("fQ").value = F.q;
