@@ -138,6 +138,42 @@ async function feedbackList(m, db) {
   return { ok: true, list: results || [], total: (tot && tot.c) || 0 };
 }
 
+/* Google フォームなど、前の仕組みで集めた報告をまとめて取り込む（管理者のみ）
+   rows: [{site, kind, ref, title, checks, memo, body, page, ua, created_at, status}]
+   同じ日時・同じ本文のものがすでにあれば飛ばす（2回取り込んでも増えない） */
+async function feedbackImport(m, db) {
+  await ensureFeedback(db);
+  const rows = Array.isArray(m.rows) ? m.rows.slice(0, 300) : [];
+  let added = 0, skipped = 0, bad = 0;
+  const ins = [];
+  const seen = {};
+  for (const x of rows) {
+    const body = cut(x && x.body, 4000).trim();
+    const memo = cut(x && x.memo, 2000).trim();
+    const d = new Date(x && x.created_at);
+    if ((!body && !memo) || isNaN(d)) { bad++; continue; }
+    const at = d.toISOString();
+    const key = at + "\n" + body;
+    if (seen[key]) { skipped++; continue; }
+    seen[key] = 1;
+    const dup = await db.prepare("SELECT id FROM feedback WHERE created_at = ? AND body = ? LIMIT 1").bind(at, body).first();
+    if (dup) { skipped++; continue; }
+    ins.push(db.prepare(
+      "INSERT INTO feedback (site, kind, ref, title, checks, memo, body, page, ua, status, created_at) " +
+      "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+    ).bind(
+      FB_SITES.indexOf(x.site) >= 0 ? x.site : "other",
+      FB_KINDS.indexOf(x.kind) >= 0 ? x.kind : "feedback",
+      cut(x.ref, 80), cut(x.title, 200), cut(x.checks, 500),
+      memo, body, cut(x.page, 300), cut(x.ua, 200),
+      x.status === "done" ? "done" : "new", at
+    ));
+    added++;
+  }
+  for (let i = 0; i < ins.length; i += 50) await db.batch(ins.slice(i, i + 50));
+  return { ok: true, added, skipped, bad };
+}
+
 async function handle(m, env) {
   const db = env.DB;
 
@@ -145,9 +181,10 @@ async function handle(m, env) {
   if (m.a === "feedback_send") return feedbackSend(m, db);
 
   // --- フィードバック管理（管理者パスワード必須） ---
-  if (m.a === "feedback_list" || m.a === "feedback_update" || m.a === "feedback_delete") {
+  if (m.a === "feedback_list" || m.a === "feedback_update" || m.a === "feedback_delete" || m.a === "feedback_import") {
     const bad = isAdmin(m, env); if (bad) return bad;
     if (m.a === "feedback_list") return feedbackList(m, db);
+    if (m.a === "feedback_import") return feedbackImport(m, db);
     await ensureFeedback(db);
     const fid = Number(m.fid || 0);
     if (!(fid > 0)) return { ok: false, err: "bad" };
