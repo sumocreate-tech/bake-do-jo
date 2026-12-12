@@ -499,6 +499,10 @@ sub,sup{line-height:0;font-size:.7em}
 .rxo .mols{justify-content:flex-start}
 .rxli .mol .mn,.rxri .mol .mn{font-size:11px}
 .rxrep{text-align:right;margin-top:6px}
+.rxflow .plus{font-size:20px;font-weight:800;margin:0 6px}
+.rxo .v .ra{display:block}
+.rxo .v .rc{display:block;font-size:13px;font-weight:700;color:var(--green2);margin-top:2px}
+.fl b.ar{color:var(--green2);font-weight:800;white-space:nowrap}
 .segtab{display:flex;background:#e6ddc6;border-radius:12px;padding:4px}
 .segtab button{flex:1;padding:10px 6px;border-radius:9px;font-size:14px;font-weight:800;color:#5a523e;line-height:1.3}
 .segtab button small{display:block;font-size:11.5px;font-weight:700;opacity:.8}
@@ -1816,7 +1820,7 @@ var RXI=HN.items||[],RXB={},RXS={},RXG=["無機","有機","理論"];
 (HN.sections||[]).forEach(function(s){RXS[s.k]=s;});
 RXI.forEach(function(o){RXB[o.id]=o;});
 var RXTY=[{k:"p",t:"生成物",ic:"🧪",d:"反応物と試薬・条件から、できる物質をすべて（反応式の右辺）選ぶ。H2O や NaCl などもふくむ"},
-  {k:"r",t:"試薬・条件",ic:"🔥",d:"A → B に必要な試薬・条件を選ぶ"},
+  {k:"r",t:"試薬・条件",ic:"🔥",d:"A → B に必要な、加える物質と条件（触媒・加熱など）を選ぶ"},
   {k:"e",t:"反応式",ic:"⚖️",d:"係数・生成物まで正しい化学反応式を選ぶ"},
   {k:"w",t:"書けるか",ic:"✍️",d:"自分で書いてから答えを見て、○△×で自己採点"}];
 var RXTYB={};RXTY.forEach(function(t){RXTYB[t.k]=t});
@@ -1984,28 +1988,40 @@ function rxBegin(list,label,again){
   show("rxq");rxCombo();rxRender();
 }
 
+/* ---------- 反応の書き方：反応物は左（＋でつなぐ）、触媒・条件は矢印の上、生成物は右 ---------- */
+var RXBYR={};RXI.forEach(function(o){if(!RXBYR[o.r])RXBYR[o.r]=o;});
+function rxLeft(o){return [o.f].concat(o.a||[]).join(" ＋ ");}
+function rxLine(o,sc){   // 1行で書いた反応（一覧・結果・解説用）
+  var L=sc?lbl(rxLeft(o),sc):fm(rxLeft(o)),R=sc?lbl(o.t,sc):fm(o.t);
+  return L+' <b class="ar">'+(o.c?"—"+fm(o.c)+"→":"→")+"</b> "+R;
+}
+function rxRfmt(rs){   // 試薬・条件の選択肢
+  var o=RXBYR[rs]||{a:[],c:rs},a=o.a||[];
+  return '<span class="ra">'+(a.length?"＋"+a.map(fm).join(" ＋ "):"（加える物質なし）")+'</span><span class="rc">条件：'+(o.c?fm(o.c):"なし")+"</span>";
+}
 /* ---------- 出題画面 ---------- */
 function rxFlow(it,ty,sm){
-  var mid=ty==="r"?'<span class="q">？</span>':"<span>"+fm(it.r)+"</span>";
-  return '<div class="rxflow'+(sm?" sm":"")+'"><div class="nd">'+lbl(it.f,sm?0.85:1.2)+'</div><div class="ar">'+mid+'<i></i></div>'+
+  var sc=sm?0.85:1.2,mid=ty==="r"?'<span class="q">？</span>':"<span>"+(it.c?fm(it.c):"&nbsp;")+"</span>";
+  var left=ty==="r"?'<div class="nd">'+lbl(it.f,sc)+'</div><span class="plus">＋</span><div class="nd q">？</div>':'<div class="nd">'+lbl(rxLeft(it),sc)+"</div>";
+  return '<div class="rxflow'+(sm?" sm":"")+'">'+left+'<div class="ar">'+mid+'<i></i></div>'+
     ((ty==="p"||ty==="e")?'<div class="nd q">？</div>':'<div class="nd">'+lbl(it.t,sm?0.85:1.2)+"</div>")+"</div>";
 }
 function rxAnsBox(it,q){
   var rep=S.rep&&S.rep[rxRepKey(it.id)];
-  return '<div class="rxans">'+(molOn()&&/class="mol"/.test(lbl(it.f)+lbl(it.t))?rxFlow(it,"x",1):'<div class="fl">'+fm(it.f)+' <b>— '+fm(it.r)+' →</b> '+fm(it.t)+"</div>")+
+  return '<div class="rxans">'+(molOn()&&/class="mol"/.test(lbl(rxLeft(it))+lbl(it.t))?rxFlow(it,"x",1):'<div class="fl">'+rxLine(it)+"</div>")+
     (it.e?'<div class="eqx">'+fm(it.e)+"</div>":"")+(it.k?'<div class="kx"><b>📘 解説</b>'+fm(it.k)+"</div>":"")+(it.n?'<div class="nt">💡 '+fm(it.n)+"</div>":"")+
     (q?'<div class="rxrep"><button class="rep" id="rxRep">'+(rep?"🚩 報告済み":"🚩 間違いを報告")+"</button></div>":"")+"</div>";
 }
 function rxRender(){
   var q=RX.qs[RX.i],it=RXB[q.id],n=RX.qs.length,r=RX.res[RX.i],done=r!=null,T=RXTYB[q.ty],sec=RXS[it.s]||{},hst=S.rx[it.id];
   $("rxProgT").textContent=(RX.i+1)+" / "+n;$("rxProg").style.width=((RX.i+(done?1:0))/n*100)+"%";$("rxModeT").textContent=RX.label;
-  var ask={p:"この反応でできる物質は？（すべて）",r:"この変化に必要な試薬・条件は？",e:"この反応の化学反応式として正しいものは？",w:"この反応の化学反応式を書いてみよう"}[q.ty];
+  var ask={p:"この反応でできる物質は？（すべて）",r:"この変化に必要な物質・条件は？",e:"この反応の化学反応式として正しいものは？",w:"この反応の化学反応式を書いてみよう"}[q.ty];
   var h='<div class="rxtags"><span class="tag cat">'+esc(sec.t||"")+'</span><span class="tag rxt">'+T.ic+" "+T.t+"</span>"+(it.x?'<span class="tag rxx">＋α</span>':"")+(q.prev?'<span class="tag seen">前回×</span>':"")+'<button class="rxstar'+(S.rxs[it.id]?" on":"")+'" data-rxs="'+it.id+'">'+(S.rxs[it.id]?"★ ブックマーク中":"☆ ブックマーク")+"</button></div>";
   h+='<div class="rxcard"><div class="rxask">'+ask+"</div>"+rxFlow(it,q.ty)+(q.ty==="w"&&!q.shown?'<div class="rxhint">紙やメモに書いてから「答えを見る」を押そう</div>':"")+"</div>";
   if(q.ty!=="w"){
     h+='<div class="rxch'+(q.ty==="e"?" eq":"")+'">'+q.opts.map(function(o,k){
       var c="rxo";if(done){c+=k===q.ans?" ok":k===q.pick?" ng":" dim";}
-      return '<button class="'+c+'" data-rxo="'+k+'"'+(done?" disabled":"")+'><span class="k">'+(k+1)+'</span><span class="v">'+(q.ty==="p"?lbl(o,0.95):fm(o))+"</span></button>";
+      return '<button class="'+c+'" data-rxo="'+k+'"'+(done?" disabled":"")+'><span class="k">'+(k+1)+'</span><span class="v">'+(q.ty==="p"?lbl(o,0.95):q.ty==="r"?rxRfmt(o):fm(o))+"</span></button>";
     }).join("")+"</div>";
     if(!done)h+='<button class="rxdk" id="rxDk">🤔 わからない（答えを見る）</button>';
   }else if(!q.shown){
@@ -2054,7 +2070,7 @@ function rxFinish(){
   h+='<div class="actions" style="margin-top:18px"><button class="btn ghost" data-go="home">ホーム</button><button class="btn" id="rxRetry"'+(s===n?" disabled":"")+'>まちがえた反応をもう一度</button></div>';
   h+='<div class="actions" style="margin-top:8px"><button class="btn" id="rxAgain" style="background:var(--green2)">'+(RX.again?(RX.label==="ブックマークした反応"?"ブックマークした反応をもう一度":"まちがえた反応をまとめて復習"):"同じ条件で新しく出題")+'</button></div>';
   h+='<div class="rxres">'+RX.qs.map(function(q,k){var it=RXB[q.id],ok=RX.res[k];
-    return '<div class="rxri">'+'<span class="mk '+(ok?"o":"x")+'">'+(q.dk?"？":q.ty==="w"?["×","△","○"][q.self]:(ok?"○":"×"))+'</span><div class="bd"><div class="ty">'+RXTYB[q.ty].ic+" "+RXTYB[q.ty].t+"・"+esc((RXS[it.s]||{}).t||"")+'</div><div class="fl">'+lbl(it.f,0.9)+' <b>— '+fm(it.r)+' →</b> '+lbl(it.t,0.9)+"</div>"+(it.e?'<div class="eqx">'+fm(it.e)+"</div>":"")+"</div>"+rxStarBtn(q.id,"rxsb")+"</div>";}).join("")+"</div>";
+    return '<div class="rxri">'+'<span class="mk '+(ok?"o":"x")+'">'+(q.dk?"？":q.ty==="w"?["×","△","○"][q.self]:(ok?"○":"×"))+'</span><div class="bd"><div class="ty">'+RXTYB[q.ty].ic+" "+RXTYB[q.ty].t+"・"+esc((RXS[it.s]||{}).t||"")+'</div><div class="fl">'+rxLine(it,0.9)+"</div>"+(it.e?'<div class="eqx">'+fm(it.e)+"</div>":"")+"</div>"+rxStarBtn(q.id,"rxsb")+"</div>";}).join("")+"</div>";
   $("rxBody").innerHTML=h;window.scrollTo(0,0);
   var wrong=RX.qs.filter(function(q,k){return !RX.res[k]}).map(function(q){return RXB[q.id]});
   $("rxRetry").onclick=function(){rxBegin(shuffle(wrong),"まちがい直し")};
@@ -2082,7 +2098,7 @@ function openRxList(){
     var its=RXI.filter(function(o){return o.s===s.k});if(!its.length)return;
     h+='<h3 id="rxj-'+s.k+'">'+esc(s.t)+' <small style="color:var(--sub);letter-spacing:0">'+esc(s.g)+"・"+its.length+"</small></h3>";
     its.forEach(function(o){var r=S.rx[o.id];
-      h+='<div class="rxli'+(r&&!r.last?" ng":"")+'">'+rxStarBtn(o.id,"rxsb fr")+'<div class="fl">'+lbl(o.f,0.95)+' <b>— '+fm(o.r)+' →</b> '+lbl(o.t,0.95)+(o.x?' <span class="tag rxx">＋α</span>':"")+(r?'<span class="rt">'+(r.last?"○":"×")+" "+r.c+"/"+r.a+"</span>":'<span class="rt un">未</span>')+"</div>"+
+      h+='<div class="rxli'+(r&&!r.last?" ng":"")+'">'+rxStarBtn(o.id,"rxsb fr")+'<div class="fl">'+rxLine(o,0.95)+(o.x?' <span class="tag rxx">＋α</span>':"")+(r?'<span class="rt">'+(r.last?"○":"×")+" "+r.c+"/"+r.a+"</span>":'<span class="rt un">未</span>')+"</div>"+
         (o.e?'<div class="eqx">'+fm(o.e)+"</div>":"")+(o.n?'<div class="nt">'+fm(o.n)+"</div>":"")+(o.k?'<details class="kd"><summary>📘 解説</summary>'+fm(o.k)+"</details>":"")+"</div>";
     });
   });
@@ -2204,7 +2220,7 @@ function rxRepKey(id){return "rx:"+id}
 function rxFbLines(q,L){
   var it=RXB[q.id]||{},T=RXTYB[q.ty]||{};
   L.push("【反応式道場】"+((RXS[it.s]||{}).t||"")+"（ID "+q.id+"）");
-  L.push("【反応】"+it.f+" — "+it.r+" → "+it.t);
+  L.push("【反応】"+rxLeft(it)+" → "+it.t+(it.c?"（条件："+it.c+"）":""));
   if(it.e)L.push("【反応式】"+it.e);
   L.push("【出題形式】"+(T.t||q.ty));
   if(q.opts){L.push("【選択肢】"+q.opts.map(function(o,k){return (k+1)+") "+o+(k===q.ans?"（正解）":"")}).join(" ／ "));
@@ -2252,7 +2268,7 @@ function renderRxWrong(){
   else if(sk==="cnt")rows.sort(function(a,b){return ((S.rx[b.id]||{}).a||0)-((S.rx[a.id]||{}).a||0)});
   rows.forEach(function(o){if(sel[o.id]==null)sel[o.id]=true;});
   $("rxwList").innerHTML=rows.map(function(o){var h=S.rx[o.id],ck=sel[o.id];
-    return '<div class="rxwr'+(ck?"":" off")+'" data-rxw-id="'+o.id+'"><input type="checkbox"'+(ck?" checked":"")+'><div class="bd"><div class="ty">'+esc((RXS[o.s]||{}).t||"")+(o.x?"・＋α":"")+"　"+(h?"正答 "+h.c+"/"+h.a+"（"+Math.round(h.c/h.a*100)+"%）"+(h.last?"・前回○":"・前回×"):"まだ解いていない")+'</div><div class="fl">'+fm(o.f)+' <b>— '+fm(o.r)+' →</b> '+fm(o.t)+"</div></div>"+(m==="star"?rxStarBtn(o.id,"rxsb"):"")+'<button class="go1" data-rxw-go="'+o.id+'">▶</button></div>';}).join("");
+    return '<div class="rxwr'+(ck?"":" off")+'" data-rxw-id="'+o.id+'"><input type="checkbox"'+(ck?" checked":"")+'><div class="bd"><div class="ty">'+esc((RXS[o.s]||{}).t||"")+(o.x?"・＋α":"")+"　"+(h?"正答 "+h.c+"/"+h.a+"（"+Math.round(h.c/h.a*100)+"%）"+(h.last?"・前回○":"・前回×"):"まだ解いていない")+'</div><div class="fl">'+rxLine(o)+"</div></div>"+(m==="star"?rxStarBtn(o.id,"rxsb"):"")+'<button class="go1" data-rxw-go="'+o.id+'">▶</button></div>';}).join("");
   var n=rows.filter(function(o){return sel[o.id]}).length;
   $("poolCount").textContent="選択 "+n+" / "+rows.length+" 個の反応";
   $("suStart").disabled=!n;
