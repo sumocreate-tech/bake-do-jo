@@ -499,6 +499,10 @@ sub,sup{line-height:0;font-size:.7em}
 .rxo .mols{justify-content:flex-start}
 .rxli .mol .mn,.rxri .mol .mn{font-size:11px}
 .rxrep{text-align:right;margin-top:6px}
+.kx{margin-top:8px;padding:8px 10px;background:#f3f6fb;border-radius:8px;font-size:14px;line-height:1.8;color:#22303f}
+.kx b{display:block;font-size:12.5px;color:var(--green2);margin-bottom:2px}
+.kd{margin-top:5px;font-size:13px;line-height:1.75;color:#22303f}
+.kd summary{font-size:12px;font-weight:800;color:var(--green2);cursor:pointer}
 .rxtags{align-items:center}
 .rxstar{margin-left:auto;font-size:12.5px;font-weight:800;color:var(--sub);border:1.5px solid var(--line);background:#fff;border-radius:8px;padding:4px 10px;margin-bottom:4px}
 .rxstar.on{color:#8a5a00;border-color:#e7c35a;background:#fff6d6}
@@ -1833,11 +1837,14 @@ function rxTop(c,n){
 function rxEl(f){var m=String(f).match(/[A-Z][a-z]?/);return m?m[0]:""}
 function hasEl(s,el){return !!el&&new RegExp(el+"(?![a-z])").test(s)}
 // 生成物：同じ物質の別の反応 → 同じ元素をふくむ物質 → 同じ分野 の順にまぜる（その条件で本当にできる物質は除く）
+function rxParts(t){return String(t).split(" ＋ ").map(function(p){return p.replace(/[\s（].*$/,"")});}
+function rxSub(a,b){return a.every(function(x){return b.indexOf(x)>=0});}
 function dP(it){
-  var bad={},g=rxGrp(it),kd=rxKind(it),el=g==="有機"?"":rxEl(it.f),c=[];
+  var me=rxParts(it.t),bad={},g=rxGrp(it),kd=rxKind(it),el=g==="有機"?"":rxEl(it.f),c=[];
   RXI.forEach(function(o){if(rxN(o.f)===rxN(it.f)&&rxN(o.r)===rxN(it.r))bad[rxN(o.t)]=1;});
   RXI.forEach(function(o){
     if(o===it||bad[rxN(o.t)]||rxKind(o)!==kd)return;
+    var op=rxParts(o.t);if(rxSub(op,me)||rxSub(me,op)||rxSub(op,rxParts(it.f)))return;   // 正解の一部・出発物質そのものは選択肢にしない
     if(kd==="gen"&&rxGrp(o)!==g)return;
     var sc=Math.random()*2;
     if(rxN(o.f)===rxN(it.f))sc+=4;
@@ -1968,7 +1975,7 @@ function rxFlow(it,ty,sm){
 function rxAnsBox(it,q){
   var rep=S.rep&&S.rep[rxRepKey(it.id)];
   return '<div class="rxans">'+(molOn()&&/class="mol"/.test(lbl(it.f)+lbl(it.t))?rxFlow(it,"x",1):'<div class="fl">'+fm(it.f)+' <b>— '+fm(it.r)+' →</b> '+fm(it.t)+"</div>")+
-    (it.e?'<div class="eqx">'+fm(it.e)+"</div>":"")+(it.n?'<div class="nt">💡 '+fm(it.n)+"</div>":"")+
+    (it.e?'<div class="eqx">'+fm(it.e)+"</div>":"")+(it.k?'<div class="kx"><b>📘 解説</b>'+fm(it.k)+"</div>":"")+(it.n?'<div class="nt">💡 '+fm(it.n)+"</div>":"")+
     (q?'<div class="rxrep"><button class="rep" id="rxRep">'+(rep?"🚩 報告済み":"🚩 間違いを報告")+"</button></div>":"")+"</div>";
 }
 function rxRender(){
@@ -2058,7 +2065,7 @@ function openRxList(){
     h+='<h3 id="rxj-'+s.k+'">'+esc(s.t)+' <small style="color:var(--sub);letter-spacing:0">'+esc(s.g)+"・"+its.length+"</small></h3>";
     its.forEach(function(o){var r=S.rx[o.id];
       h+='<div class="rxli'+(r&&!r.last?" ng":"")+'">'+rxStarBtn(o.id,"rxsb fr")+'<div class="fl">'+lbl(o.f,0.95)+' <b>— '+fm(o.r)+' →</b> '+lbl(o.t,0.95)+(o.x?' <span class="tag rxx">＋α</span>':"")+(r?'<span class="rt">'+(r.last?"○":"×")+" "+r.c+"/"+r.a+"</span>":"")+"</div>"+
-        (o.e?'<div class="eqx">'+fm(o.e)+"</div>":"")+(o.n?'<div class="nt">'+fm(o.n)+"</div>":"")+"</div>";
+        (o.e?'<div class="eqx">'+fm(o.e)+"</div>":"")+(o.n?'<div class="nt">'+fm(o.n)+"</div>":"")+(o.k?'<details class="kd"><summary>📘 解説</summary>'+fm(o.k)+"</details>":"")+"</div>";
     });
   });
   $("pkT").textContent="反応の一覧（"+RXI.length+"）";$("pkBody").innerHTML=h;
