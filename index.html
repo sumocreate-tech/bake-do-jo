@@ -1800,7 +1800,7 @@ var HN=window.HANNOU||{sections:[],items:[]};
 var RXI=HN.items||[],RXB={},RXS={},RXG=["無機","有機","理論"];
 (HN.sections||[]).forEach(function(s){RXS[s.k]=s;});
 RXI.forEach(function(o){RXB[o.id]=o;});
-var RXTY=[{k:"p",t:"生成物",ic:"🧪",d:"反応物と試薬・条件から、できる物質を選ぶ"},
+var RXTY=[{k:"p",t:"生成物",ic:"🧪",d:"反応物と試薬・条件から、できる物質をすべて（反応式の右辺）選ぶ。H2O や NaCl などもふくむ"},
   {k:"r",t:"試薬・条件",ic:"🔥",d:"A → B に必要な試薬・条件を選ぶ"},
   {k:"e",t:"反応式",ic:"⚖️",d:"係数・生成物まで正しい化学反応式を選ぶ"},
   {k:"w",t:"書けるか",ic:"✍️",d:"自分で書いてから答えを見て、○△×で自己採点"}];
@@ -1844,7 +1844,7 @@ function dP(it){
   RXI.forEach(function(o){if(rxN(o.f)===rxN(it.f)&&rxN(o.r)===rxN(it.r))bad[rxN(o.t)]=1;});
   RXI.forEach(function(o){
     if(o===it||bad[rxN(o.t)]||rxKind(o)!==kd)return;
-    var op=rxParts(o.t);if(rxSub(op,me)||rxSub(me,op)||rxSub(op,rxParts(it.f)))return;   // 正解の一部・出発物質そのものは選択肢にしない
+    var op=rxParts(o.t);if(rxSub(op,me)||rxSub(op,rxParts(it.f)))return;   // 正解の一部しかない選択肢・出発物質は出さない（生成物が多すぎる選択肢はOK）   // 正解の一部・出発物質そのものは選択肢にしない
     if(kd==="gen"&&rxGrp(o)!==g)return;
     var sc=Math.random()*2;
     if(rxN(o.f)===rxN(it.f))sc+=4;
@@ -1981,7 +1981,7 @@ function rxAnsBox(it,q){
 function rxRender(){
   var q=RX.qs[RX.i],it=RXB[q.id],n=RX.qs.length,r=RX.res[RX.i],done=r!=null,T=RXTYB[q.ty],sec=RXS[it.s]||{},hst=S.rx[it.id];
   $("rxProgT").textContent=(RX.i+1)+" / "+n;$("rxProg").style.width=((RX.i+(done?1:0))/n*100)+"%";$("rxModeT").textContent=RX.label;
-  var ask={p:"この反応でできる物質は？",r:"この変化に必要な試薬・条件は？",e:"この反応の化学反応式として正しいものは？",w:"この反応の化学反応式を書いてみよう"}[q.ty];
+  var ask={p:"この反応でできる物質は？（すべて）",r:"この変化に必要な試薬・条件は？",e:"この反応の化学反応式として正しいものは？",w:"この反応の化学反応式を書いてみよう"}[q.ty];
   var h='<div class="rxtags"><span class="tag cat">'+esc(sec.t||"")+'</span><span class="tag rxt">'+T.ic+" "+T.t+"</span>"+(it.x?'<span class="tag rxx">＋α</span>':"")+(q.prev?'<span class="tag seen">前回×</span>':"")+'<button class="rxstar'+(S.rxs[it.id]?" on":"")+'" data-rxs="'+it.id+'">'+(S.rxs[it.id]?"★ ブックマーク中":"☆ ブックマーク")+"</button></div>";
   h+='<div class="rxcard"><div class="rxask">'+ask+"</div>"+rxFlow(it,q.ty)+(q.ty==="w"&&!q.shown?'<div class="rxhint">紙やメモに書いてから「答えを見る」を押そう</div>':"")+"</div>";
   if(q.ty!=="w"){
