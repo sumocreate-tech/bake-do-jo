@@ -481,6 +481,37 @@ sub,sup{line-height:0;font-size:.7em}
 .rxli .eqx{font-size:14.5px}
 .rxli .rt{float:right;font-size:11.5px;font-weight:800;color:var(--sub);margin-left:8px}
 .rxli .tag{margin:0 0 0 4px;vertical-align:1px}
+
+/* 構造式 */
+.mols{display:inline-flex;align-items:center;justify-content:center;flex-wrap:wrap;vertical-align:middle}
+.mols .pl{font-weight:800;margin:0 4px}
+.mol{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:2px}
+.mol svg{display:block;overflow:visible;color:#14233d}
+.mol .mn{font-size:12.5px;font-weight:800;line-height:1.3;text-align:center;margin-top:2px}
+.mol .mn small{display:block;font-size:10.5px;color:var(--sub);font-weight:700}
+.rxflow .nd .pt{font-size:inherit}
+.rxflow.sm{justify-content:flex-start;margin:0 0 4px}
+.rxflow.sm .nd{font-size:14px;padding:5px 8px;border-width:1.5px}
+.rxflow.sm .ar{font-size:12px;min-width:64px}
+.rxo .mols{justify-content:flex-start}
+.rxli .mol .mn,.rxri .mol .mn{font-size:11px}
+.rxrep{text-align:right;margin-top:6px}
+.rxtags{align-items:center}
+.rxstar{margin-left:auto;font-size:12.5px;font-weight:800;color:var(--sub);border:1.5px solid var(--line);background:#fff;border-radius:8px;padding:4px 10px;margin-bottom:4px}
+.rxstar.on{color:#8a5a00;border-color:#e7c35a;background:#fff6d6}
+.rxsb{font-size:19px;color:var(--gold);padding:0 6px;flex:none;line-height:1}
+.rxsb.fr{float:right;margin:-2px -4px 0 6px}
+.rxrep .rep{border:1.5px solid var(--mark);color:var(--mark);border-radius:8px;padding:4px 10px;font-size:12px;font-weight:800;background:#fff}
+/* 復習モードの反応一覧 */
+.rxwl{border:1.5px solid var(--line);border-radius:10px;background:var(--paper2);overflow:hidden}
+.rxwr{display:flex;align-items:center;padding:8px 8px;border-bottom:1px solid var(--line);font-size:13px;line-height:1.55;cursor:pointer}
+.rxwr:last-child{border-bottom:none}
+.rxwr.off{opacity:.45}
+.rxwr input{width:18px;height:18px;margin:0 8px 0 2px;flex:none;pointer-events:none}
+.rxwr .bd{flex:1;min-width:0}
+.rxwr .ty{font-size:11px;color:var(--sub);font-weight:700}
+.rxwr .fl{font-weight:700}.rxwr .fl b{color:var(--green2);white-space:nowrap}
+.rxwr .go1{background:var(--green);color:#fff;border-radius:7px;padding:6px 9px;font-weight:800;font-size:12px;margin-left:6px;flex:none}
 @media (min-width:900px){.rxw,.rxbar .in{max-width:860px}}
 @media (min-width:900px){.rxflow .nd{font-size:22px;padding:10px 16px}.rxflow .ar{font-size:16px}.rxask{font-size:16px}.rxo{font-size:18px;padding:14px 16px}.rxch.eq .rxo{font-size:17.5px}.rxans{font-size:15.5px}.eqx{font-size:17.5px}}
 </style>
@@ -516,7 +547,7 @@ sub,sup{line-height:0;font-size:.7em}
         <button class="mode" id="mYear"><div class="ic">📝</div><h3>本番演習</h3><p>1年分の無機・有機をタイマーつきで通し解き。採点は最後にまとめて。</p></button>
         <button class="mode" id="mPick"><div class="ic">🗂</div><h3>えらんで出題</h3><p>年度・大問・分野・タイプ（知識／考察／計算）で絞り、一覧から選んで解く。</p></button>
         <button class="mode" id="mWrong"><div class="ic">🔁</div><h3>復習モード</h3><p>最後に間違えた問題だけを出題。<span id="wrongN"></span></p></button>
-        <button class="mode" id="mStar"><div class="ic">⭐</div><h3>ブックマーク</h3><p>あとで見直す印をつけた問題。<span id="starN"></span></p></button>
+        <button class="mode" id="mStar"><div class="ic">⭐</div><h3>ブックマーク</h3><p>あとで見直す印をつけた問題・反応。<span id="starN"></span></p></button>
         <button class="mode" id="mStats"><div class="ic">📊</div><h3>成績</h3><p>分野別・年度別の正答率をチェック。</p></button>
         <button class="mode" id="mSet"><div class="ic">⚙️</div><h3>設定</h3><p>操作ガイドの再表示・画像サイズなど。</p></button>
         <button class="mode fb" id="mFb"><span class="ic">💬</span><h3>ご意見・不具合を送る</h3><p>使いにくいところなど</p></button>
@@ -551,6 +582,12 @@ sub,sup{line-height:0;font-size:.7em}
     <div class="sec hidden" id="suTableBox"><h2 id="tblH">問題一覧</h2>
       <div class="tools"><button class="chip" id="tAll">全選択</button><button class="chip" id="tNone">全解除</button><span class="tn" id="tNote">見出しタップで並べ替え・▶で1問だけ</span></div>
       <div class="tblwrap"><table id="tbl"></table></div>
+    </div>
+    <div class="sec hidden" id="suNoQ"><div class="note">過去問でまちがえた問題はありません。</div></div>
+    <div class="sec hidden" id="suRxBox"><h2 id="rxwHead">⚗️ 反応式道場でまちがえた反応</h2>
+      <div class="tools"><button class="chip" id="rxwAll">全選択</button><button class="chip" id="rxwNone">全解除</button><span class="tn">行タップで選ぶ・▶で1つだけ</span></div>
+      <div class="rxwl" id="rxwList"></div>
+      <button class="btn" id="rxwStart" style="width:100%;margin:10px 0 0;padding:13px;background:#1f6a43">選んだ反応を復習する</button>
     </div>
   </div>
   <div class="startbar"><div class="in"><div class="cnt" id="poolCount"></div><button class="btn go" id="suStart">スタート</button></div></div>
@@ -597,6 +634,7 @@ sub,sup{line-height:0;font-size:.7em}
         <div class="lbl">理論（すべて＋α）<span id="rxS2n"></span></div><div class="chips" id="rxS2"></div>
         <div class="lbl">範囲</div><div class="chips" id="rxEx"></div>
         <div class="lbl">問題の形式（複数えらべる）</div><div class="chips" id="rxTy"></div><div class="tnote" id="rxTyNote" style="margin-top:8px"></div>
+        <div class="lbl">表示</div><div class="chips" id="rxSt"></div>
         <div class="lbl">問題数</div><div class="chips" id="rxNum"></div>
         <div class="lbl">優先</div><div class="chips" id="rxPri"></div>
       </div>
@@ -766,6 +804,12 @@ sub,sup{line-height:0;font-size:.7em}
   <label class="ck"><input type="checkbox" value="問題の番号や大問がずれている">問題の番号や大問がずれている</label>
   <label class="ck"><input type="checkbox" value="解説リンクがおかしい">解説リンクがおかしい</label>
   </div>
+  <div id="fbR">
+  <label class="ck"><input type="checkbox" value="反応式・係数が違う気がする">反応式・係数が違う気がする</label>
+  <label class="ck"><input type="checkbox" value="生成物・試薬・条件が違う気がする">生成物・試薬・条件が違う気がする</label>
+  <label class="ck"><input type="checkbox" value="ほかの選択肢も正しい・まぎらわしい">ほかの選択肢も正しい・まぎらわしい</label>
+  <label class="ck"><input type="checkbox" value="構造式・化学式の表示がおかしい">構造式・化学式の表示がおかしい</label>
+  </div>
   <div id="fbG">
   <label class="ck"><input type="checkbox" value="動かない・表示がおかしい">動かない・表示がおかしい</label>
   <label class="ck"><input type="checkbox" value="使いにくいところがある">使いにくいところがある</label>
@@ -867,7 +911,7 @@ function load(){
   if(!d.f.offt)d.f.offt=[];          // ランダム道場：外したタイプ（0知識 1考察 2計算）
   if(d.f.qk!=="0"&&d.f.qk!=="01")d.f.qk="0";   // ぱっと見道場：0=知識だけ 01=考察もふくむ
   if(!d.pf.ts)d.pf.ts=[];            // えらんで出題：タイプ（空=すべて）
-  d.rx=d.rx||{};                     // 反応式道場：反応ごとの記録 {a,c,last}
+  d.rx=d.rx||{};d.rxs=d.rxs||{};       // rxs：反応式道場のブックマーク                     // 反応式道場：反応ごとの記録 {a,c,last}
   if(!d.rf||!d.rf.off||!d.rf.ty||!d.rf.ty.length)d.rf={off:[],ex:1,ty:["p","r","e"],num:10,pri:"none"};   // 反応式道場の設定
   return d;
 }
@@ -877,7 +921,7 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 var VIEW="home";
 function show(id,mode){
   ["home","setup","quiz","result","stats","notice","info","acct","settings","rx","rxq"].forEach(function(s){$(s).classList.toggle("hidden",s!==id)});
-  window.scrollTo(0,0);if(id==="home")renderHome();if(id==="rx")rxSetup();
+  window.scrollTo(0,0);if(id==="home")renderHome();if(id==="rx")rxSetup();if(id==="setup"&&(SU.mode==="wrong"||SU.mode==="star")&&mode==="pop"){renderFilters();renderRxWrong();}
   if(mode!=="pop"){try{var st={v:id};if(mode==="replace"||id===VIEW)history.replaceState(st,"");else history.pushState(st,"");}catch(e){}}
   VIEW=id;
   if(id!=="quiz"&&typeof mmSet==="function")mmSet(false);
@@ -920,11 +964,12 @@ function renderHome(){
   $("stRate").textContent=att?Math.round(cor/att*100)+"%":"-";
   $("stCombo").textContent=S.best;
   $("stWrong").textContent=wrong;
-  $("wrongN").textContent="（"+wrong+"問）";
+  var rxw=rxWrong().length;$("wrongN").textContent="（"+wrong+"問"+(rxw?"・反応式 "+rxw+"個":"")+"）";
+  var rxsn=rxStars().length;
   $("quickN").textContent="（知識 "+QDATA.filter(function(q){return q.lv===0}).length+"問 ／ 計算なし "+QDATA.filter(function(q){return q.lv<=1}).length+"問）";
   $("rxN").textContent="（"+RXI.length+"反応）";
   updBadge();renderSync();
-  $("starN").textContent="（"+Object.keys(S.star).filter(function(k){return BYID[k]}).length+"問）";
+  $("starN").textContent="（"+Object.keys(S.star).filter(function(k){return BYID[k]}).length+"問"+(rxsn?"・反応式 "+rxsn+"個":"")+"）";
   var ys=PIDS.filter(function(x){return /^\d{4}$/.test(x)}).sort();
   $("stamp").textContent=ys.length?(ys[0]===ys[ys.length-1]?ys[0]:ys[0]+"–"+ys[ys.length-1]):"";
 }
@@ -959,7 +1004,7 @@ function typeOk(q){var f=S.f;if(SU.mode==="quick")return q.lv<=(f.qk==="01"?1:0)
 function pool(){var f=S.f;return basePool().filter(function(q){return f.off.indexOf(q.y)<0&&f.offc.indexOf(q.c)<0&&typeOk(q)})}
 function weak(q){var h=S.h[q.id];if(!h)return 0.5;return (h.last?0:1)+(h.a-h.c)/(h.a+1);}
 function openSetup(mode){
-  if((mode==="wrong"||mode==="star")&&!(SU.mode=mode,basePool().length)){toast(mode==="wrong"?"復習する問題はまだありません":"ブックマークはまだありません");return;}
+  if((mode==="wrong"||mode==="star")&&!(SU.mode=mode,basePool().length)&&!(mode==="wrong"&&rxWrong().length)&&!(mode==="star"&&rxStars().length)){toast(mode==="wrong"?"復習する問題はまだありません":"ブックマークはまだありません");return;}
   SU.mode=mode;
   $("suTitle").textContent=MODES[mode].t;$("suDesc").textContent=MODES[mode].d;
   var ex=mode==="exam";
@@ -979,7 +1024,7 @@ function openSetup(mode){
     if(!ok){var f=PACKS.filter(function(p){return p.count})[0];SU.exam=f?f.id:null;}
     renderExamList();
   }
-  show("setup");renderFilters();
+  show("setup");renderFilters();renderRxWrong();
 }
 function renderExamList(){
   var el=$("yearList");el.innerHTML="";
@@ -1888,6 +1933,7 @@ function rxSetup(){
   grp($("rxEx"),[[1,"＋α（よく出る反応）もふくめる"],[0,"プリントの反応だけ"]],function(v){return f.ex===v},function(v){f.ex=v});
   grp($("rxTy"),RXTY.map(function(t){return [t.k,t.ic+" "+t.t]}),function(v){return f.ty.indexOf(v)>=0},function(v){var i=f.ty.indexOf(v);if(i>=0){if(f.ty.length>1)f.ty.splice(i,1);}else f.ty.push(v);});
   $("rxTyNote").innerHTML=RXTY.map(function(t){return t.ic+" "+t.t+"… "+t.d}).join("<br>")+"<br>選んだ形式の中から、1問ごとにランダムで出ます。";
+  grp($("rxSt"),[[1,"構造式で表示（ベンゼン環など）"],[0,"化学式・名前だけ"]],function(v){return (f.st===0?0:1)===v},function(v){f.st=v});
   grp($("rxNum"),[[10,"10問"],[20,"20問"],[30,"30問"],[50,"50問"],["all","全部"]],function(v){return f.num===v},function(v){f.num=v});
   grp($("rxPri"),[["none","ランダム"],["weak","苦手を優先"],["new","まだ解いていない反応を優先"],["wrong","前回まちがえた反応だけ"]],function(v){return f.pri===v},function(v){f.pri=v});
   var p=rxPool(),n=f.num==="all"?p.length:Math.min(f.num,p.length);
@@ -1903,41 +1949,43 @@ $("rxStart").onclick=function(){
   else shuffle(p);
   rxBegin(shuffle(p.slice(0,f.num==="all"?p.length:f.num)),"反応式道場");
 };
-function rxBegin(list,label){
+function rxBegin(list,label,again){
   if(!list.length){toast("出題できる反応がありません");return;}
-  RX={qs:list.map(rxMake),i:0,res:[],combo:0,maxCombo:0,xp:0,label:label,done:false};
+  RX={qs:list.map(rxMake),i:0,res:[],combo:0,maxCombo:0,xp:0,label:label,done:false,again:again||null};
   show("rxq");rxCombo();rxRender();
 }
 
 /* ---------- 出題画面 ---------- */
-function rxFlow(it,ty){
+function rxFlow(it,ty,sm){
   var mid=ty==="r"?'<span class="q">？</span>':"<span>"+fm(it.r)+"</span>";
-  return '<div class="rxflow"><div class="nd">'+fm(it.f)+'</div><div class="ar">'+mid+'<i></i></div>'+
-    ((ty==="p"||ty==="e")?'<div class="nd q">？</div>':'<div class="nd">'+fm(it.t)+"</div>")+"</div>";
+  return '<div class="rxflow'+(sm?" sm":"")+'"><div class="nd">'+lbl(it.f,sm?0.85:1.2)+'</div><div class="ar">'+mid+'<i></i></div>'+
+    ((ty==="p"||ty==="e")?'<div class="nd q">？</div>':'<div class="nd">'+lbl(it.t,sm?0.85:1.2)+"</div>")+"</div>";
 }
-function rxAnsBox(it){
-  return '<div class="rxans"><div class="fl">'+fm(it.f)+' <b>— '+fm(it.r)+' →</b> '+fm(it.t)+"</div>"+
-    (it.e?'<div class="eqx">'+fm(it.e)+"</div>":"")+(it.n?'<div class="nt">💡 '+fm(it.n)+"</div>":"")+"</div>";
+function rxAnsBox(it,q){
+  var rep=S.rep&&S.rep[rxRepKey(it.id)];
+  return '<div class="rxans">'+(molOn()&&/class="mol"/.test(lbl(it.f)+lbl(it.t))?rxFlow(it,"x",1):'<div class="fl">'+fm(it.f)+' <b>— '+fm(it.r)+' →</b> '+fm(it.t)+"</div>")+
+    (it.e?'<div class="eqx">'+fm(it.e)+"</div>":"")+(it.n?'<div class="nt">💡 '+fm(it.n)+"</div>":"")+
+    (q?'<div class="rxrep"><button class="rep" id="rxRep">'+(rep?"🚩 報告済み":"🚩 間違いを報告")+"</button></div>":"")+"</div>";
 }
 function rxRender(){
   var q=RX.qs[RX.i],it=RXB[q.id],n=RX.qs.length,r=RX.res[RX.i],done=r!=null,T=RXTYB[q.ty],sec=RXS[it.s]||{},hst=S.rx[it.id];
   $("rxProgT").textContent=(RX.i+1)+" / "+n;$("rxProg").style.width=((RX.i+(done?1:0))/n*100)+"%";$("rxModeT").textContent=RX.label;
   var ask={p:"この反応でできる物質は？",r:"この変化に必要な試薬・条件は？",e:"この反応の化学反応式として正しいものは？",w:"この反応の化学反応式を書いてみよう"}[q.ty];
-  var h='<div class="rxtags"><span class="tag cat">'+esc(sec.t||"")+'</span><span class="tag rxt">'+T.ic+" "+T.t+"</span>"+(it.x?'<span class="tag rxx">＋α</span>':"")+(q.prev?'<span class="tag seen">前回×</span>':"")+"</div>";
+  var h='<div class="rxtags"><span class="tag cat">'+esc(sec.t||"")+'</span><span class="tag rxt">'+T.ic+" "+T.t+"</span>"+(it.x?'<span class="tag rxx">＋α</span>':"")+(q.prev?'<span class="tag seen">前回×</span>':"")+'<button class="rxstar'+(S.rxs[it.id]?" on":"")+'" data-rxs="'+it.id+'">'+(S.rxs[it.id]?"★ ブックマーク中":"☆ ブックマーク")+"</button></div>";
   h+='<div class="rxcard"><div class="rxask">'+ask+"</div>"+rxFlow(it,q.ty)+(q.ty==="w"&&!q.shown?'<div class="rxhint">紙やメモに書いてから「答えを見る」を押そう</div>':"")+"</div>";
   if(q.ty!=="w"){
     h+='<div class="rxch'+(q.ty==="e"?" eq":"")+'">'+q.opts.map(function(o,k){
       var c="rxo";if(done){c+=k===q.ans?" ok":k===q.pick?" ng":" dim";}
-      return '<button class="'+c+'" data-rxo="'+k+'"'+(done?" disabled":"")+'><span class="k">'+(k+1)+'</span><span class="v">'+fm(o)+"</span></button>";
+      return '<button class="'+c+'" data-rxo="'+k+'"'+(done?" disabled":"")+'><span class="k">'+(k+1)+'</span><span class="v">'+(q.ty==="p"?lbl(o,0.95):fm(o))+"</span></button>";
     }).join("")+"</div>";
   }else if(!q.shown){
     h+='<div class="rxch"><button class="btn rxshow" id="rxShow">答えを見る</button></div>';
   }
   if(q.ty!=="w"&&done){
-    h+='<div class="fb '+(r?"ok":"ng")+'"><span class="big">'+(r?"○":"×")+"</span>"+(r?"正解！":"正解は "+(q.ans+1)+" 番")+(q.gain?'<span class="gain">+'+q.gain+" XP</span>":"")+"</div>"+rxAnsBox(it);
+    h+='<div class="fb '+(r?"ok":"ng")+'"><span class="big">'+(r?"○":"×")+"</span>"+(r?"正解！":"正解は "+(q.ans+1)+" 番")+(q.gain?'<span class="gain">+'+q.gain+" XP</span>":"")+"</div>"+rxAnsBox(it,q);
   }
   if(q.ty==="w"&&q.shown){
-    h+=rxAnsBox(it);
+    h+=rxAnsBox(it,q);
     if(!done)h+='<div class="rxself"><div class="lb">自己採点</div><div class="row"><button class="btn" data-rxw="2" style="background:var(--ok)">○ 書けた</button><button class="btn" data-rxw="1" style="background:var(--gold)">△ あやしい</button><button class="btn" data-rxw="0" style="background:var(--ng)">× 書けなかった</button></div></div>';
     else h+='<div class="fb '+(r?"ok":"ng")+'"><span class="big">'+["×","△","○"][q.self]+"</span>"+(r?"書けた！":"あとで復習（「前回まちがえた反応だけ」で出せます）")+(q.gain?'<span class="gain">+'+q.gain+" XP</span>":"")+"</div>";
   }
@@ -1947,6 +1995,7 @@ function rxRender(){
   Array.prototype.forEach.call(document.querySelectorAll("[data-rxo]"),function(b){b.onclick=function(){rxAnswer(+b.getAttribute("data-rxo"))}});
   Array.prototype.forEach.call(document.querySelectorAll("[data-rxw]"),function(b){b.onclick=function(){var v=+b.getAttribute("data-rxw");q.self=v;rxRecord(q,v===2)}});
   if($("rxShow"))$("rxShow").onclick=function(){q.shown=true;rxRender();};
+  if($("rxRep"))$("rxRep").onclick=function(){openFb({rx:1,id:q.id,ty:q.ty,opts:q.opts,ans:q.ans,pick:q.pick})};
   if(done&&q.ty!=="w"){var fb=document.querySelector("#rxBody .fb");if(fb&&fb.getBoundingClientRect().top>window.innerHeight-140)fb.scrollIntoView({block:"center",behavior:"smooth"});}
 }
 function rxAnswer(k){var q=RX.qs[RX.i];if(RX.res[RX.i]!=null)return;q.pick=k;rxRecord(q,k===q.ans);}
@@ -1967,13 +2016,13 @@ function rxFinish(){
   var n=RX.qs.length,s=RX.res.filter(Boolean).length,rate=s/n;
   var h='<div class="score"><div class="big">'+s+"<small>/"+n+'</small></div><div class="sub">正答率 '+Math.round(rate*100)+"%　・　+"+RX.xp+" XP"+(RX.maxCombo?"　・　最大 "+RX.maxCombo+" コンボ":"")+'</div><div class="hanko">'+(rate>=0.9?"秀":rate>=0.75?"優":rate>=0.6?"良":rate>=0.4?"可":"再挑戦")+"</div></div>";
   h+='<div class="actions" style="margin-top:18px"><button class="btn ghost" data-go="home">ホーム</button><button class="btn" id="rxRetry"'+(s===n?" disabled":"")+'>まちがえた反応をもう一度</button></div>';
-  h+='<div class="actions" style="margin-top:8px"><button class="btn" id="rxAgain" style="background:var(--green2)">同じ条件で新しく出題</button></div>';
+  h+='<div class="actions" style="margin-top:8px"><button class="btn" id="rxAgain" style="background:var(--green2)">'+(RX.again?(RX.label==="ブックマークした反応"?"ブックマークした反応をもう一度":"まちがえた反応をまとめて復習"):"同じ条件で新しく出題")+'</button></div>';
   h+='<div class="rxres">'+RX.qs.map(function(q,k){var it=RXB[q.id],ok=RX.res[k];
-    return '<div class="rxri"><span class="mk '+(ok?"o":"x")+'">'+(q.ty==="w"?["×","△","○"][q.self]:(ok?"○":"×"))+'</span><div class="bd"><div class="ty">'+RXTYB[q.ty].ic+" "+RXTYB[q.ty].t+"・"+esc((RXS[it.s]||{}).t||"")+'</div><div class="fl">'+fm(it.f)+' <b>— '+fm(it.r)+' →</b> '+fm(it.t)+"</div>"+(it.e?'<div class="eqx">'+fm(it.e)+"</div>":"")+"</div></div>";}).join("")+"</div>";
+    return '<div class="rxri">'+'<span class="mk '+(ok?"o":"x")+'">'+(q.ty==="w"?["×","△","○"][q.self]:(ok?"○":"×"))+'</span><div class="bd"><div class="ty">'+RXTYB[q.ty].ic+" "+RXTYB[q.ty].t+"・"+esc((RXS[it.s]||{}).t||"")+'</div><div class="fl">'+lbl(it.f,0.9)+' <b>— '+fm(it.r)+' →</b> '+lbl(it.t,0.9)+"</div>"+(it.e?'<div class="eqx">'+fm(it.e)+"</div>":"")+"</div>"+rxStarBtn(q.id,"rxsb")+"</div>";}).join("")+"</div>";
   $("rxBody").innerHTML=h;window.scrollTo(0,0);
   var wrong=RX.qs.filter(function(q,k){return !RX.res[k]}).map(function(q){return RXB[q.id]});
   $("rxRetry").onclick=function(){rxBegin(shuffle(wrong),"まちがい直し")};
-  $("rxAgain").onclick=function(){$("rxStart").onclick()};
+  $("rxAgain").onclick=function(){if(RX.again)RX.again();else $("rxStart").onclick();};
   syncSoon(true);
 }
 $("rxQuit").onclick=function(){
@@ -1996,7 +2045,7 @@ function openRxList(){
     var its=RXI.filter(function(o){return o.s===s.k});if(!its.length)return;
     h+='<h3 id="rxj-'+s.k+'">'+esc(s.t)+' <small style="color:var(--sub);letter-spacing:0">'+esc(s.g)+"・"+its.length+"</small></h3>";
     its.forEach(function(o){var r=S.rx[o.id];
-      h+='<div class="rxli'+(r&&!r.last?" ng":"")+'"><div class="fl">'+fm(o.f)+' <b>— '+fm(o.r)+' →</b> '+fm(o.t)+(o.x?' <span class="tag rxx">＋α</span>':"")+(r?'<span class="rt">'+(r.last?"○":"×")+" "+r.c+"/"+r.a+"</span>":"")+"</div>"+
+      h+='<div class="rxli'+(r&&!r.last?" ng":"")+'">'+rxStarBtn(o.id,"rxsb fr")+'<div class="fl">'+lbl(o.f,0.95)+' <b>— '+fm(o.r)+' →</b> '+lbl(o.t,0.95)+(o.x?' <span class="tag rxx">＋α</span>':"")+(r?'<span class="rt">'+(r.last?"○":"×")+" "+r.c+"/"+r.a+"</span>":"")+"</div>"+
         (o.e?'<div class="eqx">'+fm(o.e)+"</div>":"")+(o.n?'<div class="nt">'+fm(o.n)+"</div>":"")+"</div>";
     });
   });
@@ -2006,6 +2055,124 @@ function openRxList(){
   Array.prototype.forEach.call(document.querySelectorAll("[data-rxj]"),function(b){b.onclick=function(){
     var t=$("rxj-"+b.getAttribute("data-rxj")),ov=$("pkOv");if(t)ov.scrollTop=t.offsetTop-ov.querySelector(".ph").offsetHeight-8;}});
 }
+
+/* ---------- 構造式（ベンゼン環など）を SVG で描く ---------- */
+var MOLS=HN.mols||{},MOLC={};
+function molOn(){return S.rf.st!==0}
+function molW(t,F){var w=0;String(t).replace(/(\d+)|([^\d])/g,function(m,d,c,i){w+=d?m.length*F*0.45:F*0.62;});return w;}
+function molTxt(t,x,y,anc,F){   // 置換基の文字（数字は下付き）
+  var s=String(t).replace(/-/g,"–"),seg=[],prev=null;
+  for(var i=0;i<s.length;i++){var c=s.charAt(i),sub=/\d/.test(c)&&i>0&&(/[A-Za-z\)\]]/.test(s.charAt(i-1))||(prev&&prev.sub));
+    if(prev&&prev.sub===sub)prev.t+=c;else{prev={t:c,sub:sub};seg.push(prev);}}
+  var d=F*0.3,o="",was=false;
+  seg.forEach(function(g){
+    if(g.sub){o+='<tspan dy="'+d+'" font-size="'+(F*0.72)+'">'+esc(g.t)+"</tspan>";was=true;}
+    else{o+=was?'<tspan dy="'+(-d)+'">'+esc(g.t)+"</tspan>":esc(g.t);was=false;}
+  });
+  return '<text x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" text-anchor="'+anc+'">'+o+"</text>";
+}
+function molSvg(sp,sc){
+  var key=JSON.stringify(sp)+sc;if(MOLC[key])return MOLC[key];
+  var L=20,F=11,ls=[],ts=[],b={x0:1e9,y0:1e9,x1:-1e9,y1:-1e9};
+  function ex(x,y){b.x0=Math.min(b.x0,x);b.y0=Math.min(b.y0,y);b.x1=Math.max(b.x1,x);b.y1=Math.max(b.y1,y);}
+  function P(x,y){return {x:x,y:y}}
+  function ln(a,c){ls.push('<line x1="'+a.x.toFixed(1)+'" y1="'+a.y.toFixed(1)+'" x2="'+c.x.toFixed(1)+'" y2="'+c.y.toFixed(1)+'"/>');ex(a.x,a.y);ex(c.x,c.y);}
+  function dbl(a,c){var dx=c.x-a.x,dy=c.y-a.y,l=Math.hypot(dx,dy),nx=-dy/l*1.7,ny=dx/l*1.7;ln(P(a.x+nx,a.y+ny),P(c.x+nx,c.y+ny));ln(P(a.x-nx,a.y-ny),P(c.x-nx,c.y-ny));}
+  function lab(t,p,u){
+    var w=molW(t,F),x=p.x,y,anc;
+    if(Math.abs(u.x)<0.3){anc="middle";y=u.y<0?p.y-3-(/[A-Za-z\)]\d/.test(t)?F*0.32:0):p.y+F-1;ex(x-w/2,y-F+1);ex(x+w/2,y+3);}
+    else if(u.x>0){anc="start";x+=1.5;y=p.y+F*0.36;ex(x,y-F+1);ex(x+w,y+3);}
+    else{anc="end";x-=1.5;y=p.y+F*0.36;ex(x-w,y-F+1);ex(x,y+3);}
+    ts.push(molTxt(t,x,y,anc,F));
+  }
+  function ring(C,rot,sat,subs){
+    var v=[];for(var i=0;i<6;i++){var a=(-90+rot+60*i)*Math.PI/180;v.push(P(C.x+L*Math.cos(a),C.y+L*Math.sin(a)));}
+    for(i=0;i<6;i++)ln(v[i],v[(i+1)%6]);
+    if(!sat)[[0,1],[2,3],[4,5]].forEach(function(e){var p=v[e[0]],q=v[e[1]],k=0.2;ln(P(p.x+(C.x-p.x)*k,p.y+(C.y-p.y)*k),P(q.x+(C.x-q.x)*k,q.y+(C.y-q.y)*k));});
+    Object.keys(subs||{}).forEach(function(k){var p=v[+k],u=P((p.x-C.x)/L,(p.y-C.y)/L),e=P(p.x+u.x*11,p.y+u.y*11);ln(p,e);lab(subs[k],e,u);});
+    return v;
+  }
+  if(sp.t==="azo"){
+    var A=ring(P(0,0),30,0,sp.s),wN=molW("N=N",F),x0=L+10;
+    ln(A[1],P(L+8,0));ts.push(molTxt("N=N",x0+wN/2,F*0.36,"middle",F));ex(x0,-F);ex(x0+wN,4);
+    ln(P(x0+wN+2,0),P(x0+wN+10,0));ring(P(x0+wN+10+L,0),30,0,sp.s2);
+  }else if(sp.t==="anh"){
+    var v=ring(P(0,0),0,0,{}),a=v[1],c=v[2],m=P((a.x+c.x)/2,(a.y+c.y)/2),Q=P(m.x+L*0.688,m.y),R=L*0.8507;
+    var a0=Math.atan2(a.y-Q.y,a.x-Q.x),a1=Math.atan2(c.y-Q.y,c.x-Q.x),st=a1-a0;if(st>Math.PI)st-=2*Math.PI;if(st<-Math.PI)st+=2*Math.PI;
+    var pt=function(k){return P(Q.x+R*Math.cos(a0+st*k),Q.y+R*Math.sin(a0+st*k))},p2=pt(2),p3=pt(3),p4=pt(4);
+    function cut(p,q,r){var dx=q.x-p.x,dy=q.y-p.y,l=Math.hypot(dx,dy);return P(q.x-dx/l*r,q.y-dy/l*r);}
+    ln(c,p2);ln(p2,cut(p2,p3,5.5));ln(p4,cut(p4,p3,5.5));ln(p4,a);
+    ts.push(molTxt("O",p3.x,p3.y+F*0.36,"middle",F));ex(p3.x+5,p3.y);
+    [p2,p4].forEach(function(p){var l=Math.hypot(p.x-Q.x,p.y-Q.y),u=P((p.x-Q.x)/l,(p.y-Q.y)/l),e=P(p.x+u.x*10,p.y+u.y*10),o=P(p.x+u.x*15.5,p.y+u.y*15.5);dbl(p,e);ts.push(molTxt("O",o.x,o.y+F*0.36,"middle",F));ex(o.x-5,o.y-6);ex(o.x+5,o.y+6);});
+  }else ring(P(0,0),0,sp.sat,sp.s);
+  var M=3,w=b.x1-b.x0+2*M,h=b.y1-b.y0+2*M;
+  return MOLC[key]='<svg class="ms" viewBox="'+(b.x0-M).toFixed(1)+" "+(b.y0-M).toFixed(1)+" "+w.toFixed(1)+" "+h.toFixed(1)+'" width="'+(w*sc).toFixed(0)+'" height="'+(h*sc).toFixed(0)+'" fill="currentColor" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" font-size="'+F+'" font-weight="700"><g fill="none">'+ls.join("")+'</g><g stroke="none">'+ts.join("")+"</g></svg>";
+}
+/* 物質名の表示：構造式を描ける物質（ベンゼン環など）は構造式＋名前、それ以外は化学式の文字 */
+function lbl(s,sc){
+  if(!molOn())return fm(s);
+  var hit=false,h=String(s).split(" ＋ ").map(function(p){
+    var m=p.match(/^([^\s（]+)\s*(.*)$/),sp=m&&MOLS[m[1]];
+    if(!sp)return '<span class="pt">'+fm(p)+"</span>";
+    hit=true;
+    return '<span class="mol">'+molSvg(sp,sc||1)+'<span class="mn">'+esc(m[1])+(m[2]&&m[2].charAt(0)==="（"?"<small>"+fm(m[2])+"</small>":"")+"</span></span>";
+  });
+  return hit?'<span class="mols">'+h.join('<span class="pl">＋</span>')+"</span>":fm(s);
+}
+
+/* ---------- 間違いの報告（ふつうの問題と同じ送り先） ---------- */
+function rxRepKey(id){return "rx:"+id}
+function rxFbLines(q,L){
+  var it=RXB[q.id]||{},T=RXTYB[q.ty]||{};
+  L.push("【反応式道場】"+((RXS[it.s]||{}).t||"")+"（ID "+q.id+"）");
+  L.push("【反応】"+it.f+" — "+it.r+" → "+it.t);
+  if(it.e)L.push("【反応式】"+it.e);
+  L.push("【出題形式】"+(T.t||q.ty));
+  if(q.opts){L.push("【選択肢】"+q.opts.map(function(o,k){return (k+1)+") "+o+(k===q.ans?"（正解）":"")}).join(" ／ "));
+    if(q.pick!=null)L.push("【自分の解答】"+(q.pick+1));}
+}
+function rxWho(q){var it=RXB[q.id]||{};return "反応式道場　"+((RXS[it.s]||{}).t||"")+"　"+it.f+" → "+it.t;}
+
+/* ---------- 復習モード・ブックマーク：反応式道場の反応の一覧 ---------- */
+var RXW={wrong:{},star:{}};
+function rxWrong(){return RXI.filter(function(o){var h=S.rx[o.id];return h&&!h.last});}
+function rxStars(){return RXI.filter(function(o){return S.rxs[o.id]});}
+function rxBoxRows(){return SU.mode==="wrong"?rxWrong():SU.mode==="star"?rxStars():[];}
+function rxStarBtn(id,cls){return '<button class="'+cls+'" data-rxs="'+id+'" aria-label="ブックマーク">'+(S.rxs[id]?"★":"☆")+"</button>";}
+function rxToggleStar(id){if(S.rxs[id])delete S.rxs[id];else S.rxs[id]=1;save();syncSoon();
+  Array.prototype.forEach.call(document.querySelectorAll('[data-rxs="'+id+'"]'),function(b){b.textContent=b.classList.contains("rxstar")?(S.rxs[id]?"★ ブックマーク中":"☆ ブックマーク"):(S.rxs[id]?"★":"☆");b.classList.toggle("on",!!S.rxs[id]);});
+  if(VIEW==="setup"&&SU.mode==="star"){renderRxWrong();if(!rxStars().length&&!(SU.rows&&SU.rows.length))toast("ブックマークした反応はなくなりました");}}
+document.addEventListener("click",function(e){var b=e.target.closest("[data-rxs]");if(!b)return;e.stopPropagation();rxToggleStar(b.getAttribute("data-rxs"));},true);
+function renderRxWrong(){
+  var m=SU.mode,on=m==="wrong"||m==="star",rows=on?rxBoxRows():[],sel=RXW[m]||{};
+  $("suRxBox").classList.toggle("hidden",!on||!rows.length);
+  var hasQ=SU.rows&&SU.rows.length;
+  $("suTableBox").classList.toggle("hidden",on?!hasQ:$("suTableBox").classList.contains("hidden"));
+  $("suNoQ").classList.toggle("hidden",!on||!!hasQ);
+  $("suNoQ").firstChild.textContent=m==="star"?"ブックマークした過去問はありません。":"過去問でまちがえた問題はありません。";
+  document.querySelector("#setup .startbar").classList.toggle("hidden",on&&!hasQ);
+  if(!on||!rows.length)return;
+  rows.forEach(function(o){if(sel[o.id]==null)sel[o.id]=true;});
+  $("rxwList").innerHTML=rows.map(function(o){var h=S.rx[o.id],ck=sel[o.id];
+    return '<div class="rxwr'+(ck?"":" off")+'" data-rxw-id="'+o.id+'"><input type="checkbox"'+(ck?" checked":"")+'><div class="bd"><div class="ty">'+esc((RXS[o.s]||{}).t||"")+(o.x?"・＋α":"")+"　"+(h?"正答 "+h.c+"/"+h.a+(h.last?"（前回○）":"（前回×）"):"まだ解いていない")+'</div><div class="fl">'+fm(o.f)+' <b>— '+fm(o.r)+' →</b> '+fm(o.t)+"</div></div>"+(m==="star"?rxStarBtn(o.id,"rxsb"):"")+'<button class="go1" data-rxw-go="'+o.id+'">▶</button></div>';}).join("");
+  var n=rows.filter(function(o){return sel[o.id]}).length;
+  $("rxwStart").textContent="選んだ "+n+" 個の反応を"+(m==="star"?"出題する":"復習する");$("rxwStart").disabled=!n;
+  $("rxwHead").textContent=(m==="star"?"⚗️ ブックマークした反応":"⚗️ 反応式道場でまちがえた反応")+"（"+rows.length+"）";
+}
+$("rxwList").addEventListener("click",function(e){
+  var g=e.target.closest("[data-rxw-go]");if(g){var o=RXB[g.getAttribute("data-rxw-go")];rxBegin([o],(SU.mode==="star"?"ブックマーク":"反応式の復習")+"（1つ）");return;}
+  var r=e.target.closest("[data-rxw-id]");if(r){var id=r.getAttribute("data-rxw-id"),sel=RXW[SU.mode];sel[id]=!sel[id];renderRxWrong();}
+});
+$("rxwAll").onclick=function(){rxBoxRows().forEach(function(o){RXW[SU.mode][o.id]=true});renderRxWrong();};
+$("rxwNone").onclick=function(){rxBoxRows().forEach(function(o){RXW[SU.mode][o.id]=false});renderRxWrong();};
+function rxReviewOf(m){
+  return function again(){
+    var sel=RXW[m]||{},l=(m==="star"?rxStars():rxWrong()).filter(function(o){return sel[o.id]!==false});
+    if(!l.length){toast(m==="star"?"ブックマークした反応はありません":"まちがえた反応はもうありません");return;}
+    rxBegin(shuffle(l),m==="star"?"ブックマークした反応":"反応式の復習",again);
+  };
+}
+$("rxwStart").onclick=function(){rxReviewOf(SU.mode)();};
 
 
 /* ---------- お知らせ ---------- */
@@ -2161,6 +2328,7 @@ function mergeIn(p){
   L.wk={k:wk,b:Math.max(0,L.xp-Math.max(lW,rW))};
   Object.keys(r.star||{}).forEach(function(k){L.star[k]=1});
   L.rx=L.rx||{};Object.keys(r.rx||{}).forEach(function(k){var a=r.rx[k],b=L.rx[k];if(a&&(!b||(a.a||0)>(b.a||0)))L.rx[k]=a;});
+  L.rxs=L.rxs||{};Object.keys(r.rxs||{}).forEach(function(k){L.rxs[k]=1});
   var seen={};L.exams.forEach(function(e){seen[e.d+"|"+e.y]=1});
   (r.exams||[]).forEach(function(e){if(!seen[e.d+"|"+e.y])L.exams.push(e)});
   L.exams.sort(function(a,b){return a.d-b.d});
@@ -2446,9 +2614,10 @@ var FB=window.FEEDBACK||{};
 function fbMethod(){return (FB.form&&FB.form.action&&FB.form.entry)?"form":FB.github?"github":FB.email?"email":"none";}
 var FBQ=null;
 function fbBody(q){
-  var checks=Array.prototype.map.call(document.querySelectorAll("#"+(q?"fbQ":"fbG")+" input:checked"),function(c){return c.value});
+  var checks=Array.prototype.map.call(document.querySelectorAll("#"+(q?(q.rx?"fbR":"fbQ"):"fbG")+" input:checked"),function(c){return c.value});
   var L=[];
-  if(q){
+  if(q&&q.rx){rxFbLines(q,L);}
+  else if(q){
     var a=R&&R.ans[q.id],p=PK[q.y];
     L.push("【問題】"+qname(q)+"（"+p.label+" "+(p.exam||"")+"）");
     L.push("【ID】"+q.id+"（通し番号 "+q.no+"）");
@@ -2466,9 +2635,9 @@ function fbBody(q){
 function openFb(q){
   FBQ=q||null;
   $("fbTitle").textContent=q?"間違いを報告":"ご意見・不具合";
-  $("fbQ").classList.toggle("hidden",!q);$("fbG").classList.toggle("hidden",!!q);
-  $("fbText").placeholder=q?"気づいたこと（任意）　例：図3が途中で切れている":"どんなことでも（任意）";
-  $("fbWho").textContent=q?qname(q)+"　"+PK[q.y].label:"過去問道場へのご意見・不具合の報告";
+  $("fbQ").classList.toggle("hidden",!q||!!q.rx);$("fbG").classList.toggle("hidden",!!q);$("fbR").classList.toggle("hidden",!(q&&q.rx));
+  $("fbText").placeholder=q?(q.rx?"気づいたこと（任意）　例：係数が違う、選択肢2も正しい など":"気づいたこと（任意）　例：図3が途中で切れている"):"どんなことでも（任意）";
+  $("fbWho").textContent=q?(q.rx?rxWho(q):qname(q)+"　"+PK[q.y].label):"過去問道場へのご意見・不具合の報告";
   Array.prototype.forEach.call(document.querySelectorAll("#fbModal input"),function(c){c.checked=false});
   $("fbText").value="";
   var m=fbMethod();
@@ -2478,7 +2647,7 @@ function openFb(q){
     :"送り先がまだ設定されていません。「コピー」して、LINE やメールに貼って送ってください。（設定のしかたは questions/index.js の先頭）";
   $("fbModal").classList.remove("hidden");
 }
-function markReported(q){if(!q)return;S.rep=S.rep||{};S.rep[q.id]=1;save();renderSheet();}
+function markReported(q){if(!q)return;S.rep=S.rep||{};if(q.rx){S.rep[rxRepKey(q.id)]=1;save();if($("rxRep"))$("rxRep").textContent="🚩 報告済み";return;}S.rep[q.id]=1;save();renderSheet();}
 function copyText(t,done){
   if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,function(){fallbackCopy(t,done)});}
   else fallbackCopy(t,done);
@@ -2488,7 +2657,7 @@ $("fbCancel").onclick=function(){$("fbModal").classList.add("hidden")};
 $("fbModal").onclick=function(e){if(e.target===$("fbModal"))$("fbModal").classList.add("hidden")};
 $("fbCopy").onclick=function(){var q=FBQ;copyText(fbBody(q),function(){$("fbModal").classList.add("hidden");markReported(q);toast("コピーしました")});};
 $("fbSend").onclick=function(){
-  var q=FBQ,body=fbBody(q),title=q?"[報告] "+qname(q):"[ご意見] 過去問道場",m=fbMethod();
+  var q=FBQ,body=fbBody(q),title=q?(q.rx?"[報告] 反応式道場 "+q.id:"[報告] "+qname(q)):"[ご意見] 過去問道場",m=fbMethod();
   $("fbModal").classList.add("hidden");markReported(q);
   if(m==="form"){
     var d=new URLSearchParams();d.append(FB.form.entry,body);
